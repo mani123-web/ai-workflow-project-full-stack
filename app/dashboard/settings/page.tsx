@@ -23,7 +23,7 @@ export default function SettingsPage() {
     if (status === "loading") return;
 
     if (!session || session.user.provider !== "credentials") {
-      router.replace("/dashboard");
+      router.replace("/login");
       return;
     }
 
@@ -50,7 +50,7 @@ export default function SettingsPage() {
 
       const res = await fetch("/api/user/update-profile", {
         method: "PUT",
-        body: formData, // ❌ NO JSON
+        body: formData, 
       });
 
       const data = await res.json();

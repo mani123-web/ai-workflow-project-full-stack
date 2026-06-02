@@ -1,0 +1,137 @@
+import { AuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import GitHubProvider from "next-auth/providers/github";
+import bcrypt from "bcryptjs";
+
+import { connectDB } from "@/lib/mongodb";
+import User from "@/models/User";
+
+export const authOptions: AuthOptions = {
+  session: {
+    strategy: "jwt",
+  },
+
+  providers: [
+    CredentialsProvider({
+      name: "credentials",
+
+      credentials: {
+        email: {},
+        password: {},
+      },
+
+      async authorize(credentials) {
+        await connectDB();
+
+        if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        const user = await User.findOne({
+          email: credentials.email,
+        });
+
+        if (!user || !user.password) {
+          return null;
+        }
+
+        const isMatch = await bcrypt.compare(
+          credentials.password,
+          user.password
+        );
+
+        if (!isMatch) {
+          return null;
+        }
+
+        return {
+          id: String(user._id),
+          name: user.name,
+          email: user.email,
+          image: user.image || "",
+        };
+      },
+    }),
+
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+
+    GitHubProvider({
+      clientId: process.env.GITHUB_ID!,
+      clientSecret: process.env.GITHUB_SECRET!,
+    }),
+  ],
+
+  callbacks: {
+    async signIn({ user, account }) {
+      await connectDB();
+
+      if (
+        account?.provider === "google" ||
+        account?.provider === "github"
+      ) {
+        if (!user.email) {
+          return false;
+        }
+
+        const existingUser = await User.findOne({
+          email: user.email,
+        });
+
+        if (!existingUser) {
+          await User.create({
+            name: user.name || "Unknown User",
+            email: user.email,
+            image: user.image || "",
+            provider: account.provider as
+              | "google"
+              | "github",
+            emailVerified: true,
+          });
+        }
+        else {
+  await User.updateOne(
+    { email: user.email },
+    {
+      name: user.name,
+      image: user.image || existingUser.image,
+      provider: account.provider,
+    }
+  );
+}
+      }
+
+      return true;
+    },
+
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = String(user.id);
+          token.name = user.name;
+    token.email = user.email;
+    token.picture = user.image;
+      }
+
+      return token;
+    },
+
+    async session({ session, token }) {
+        if (session.user) {
+    session.user.id = token.id as string;
+    session.user.name = token.name as string;
+    session.user.email = token.email as string;
+    session.user.image = token.picture as string; // 👈 THIS FIXES GOOGLE AVATAR
+  }
+      return session;
+    },
+  },
+
+  pages: {
+    signIn: "/login",
+  },
+
+  secret: process.env.NEXTAUTH_SECRET,
+};

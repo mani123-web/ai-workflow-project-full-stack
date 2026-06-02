@@ -93,27 +93,32 @@ export const authOptions: AuthOptions = {
           });
         }
         else {
-  await User.updateOne(
-    { email: user.email },
-    {
-      name: user.name,
-      image: user.image || existingUser.image,
-      provider: account.provider,
-    }
-  );
+ await User.updateOne(
+  { email: user.email },
+  {
+    name: user.name,
+    image: user.image || existingUser.image,
+    provider: account.provider,
+  }
+);
 }
       }
 
       return true;
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user,account ,trigger,session}) {
       if (user) {
         token.id = String(user.id);
           token.name = user.name;
     token.email = user.email;
     token.picture = user.image;
+    token.provider = account?.provider;
       }
+      if (trigger === "update" && session) {
+    if (session.name) token.name = session.name;
+    if (session.image) token.picture = session.image;
+  }
 
       return token;
     },
@@ -123,7 +128,8 @@ export const authOptions: AuthOptions = {
     session.user.id = token.id as string;
     session.user.name = token.name as string;
     session.user.email = token.email as string;
-    session.user.image = token.picture as string; // 👈 THIS FIXES GOOGLE AVATAR
+    session.user.image = token.picture as string;
+       session.user.provider = token.provider as any;
   }
       return session;
     },

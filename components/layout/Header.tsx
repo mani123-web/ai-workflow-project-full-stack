@@ -13,7 +13,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="h-16 bg-sky-100 border-b px-6 flex items-center justify-between sticky top-0 z-10">
+    <header className="h-16 bg-gray-200 border-b px-6 flex items-center justify-between sticky top-0 z-10">
       <div>
         <h3 className="font-bold text-xl">
           AI Workflow Platform

@@ -89,7 +89,7 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+    <div className="min-h-screen flex items-center justify-center bg-blue-100">
       <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg border">
 
         <h2 className="text-2xl font-bold text-center mb-6">
@@ -103,7 +103,7 @@ export default function RegisterForm() {
               callbackUrl: "/dashboard",
             })
           }
-          className="w-full mb-3 py-2 border rounded-lg"
+          className="w-full mb-3 py-2 border rounded-lg hover:bg-gray-200 shadow-2xl"
         >
           Continue with Google
         </button>
@@ -115,7 +115,7 @@ export default function RegisterForm() {
               callbackUrl: "/dashboard",
             })
           }
-          className="w-full mb-4 py-2 border rounded-lg"
+          className="w-full mb-4 py-2 border rounded-lg hover:bg-gray-200 shadow-2xl"
         >
           Continue with GitHub
         </button>

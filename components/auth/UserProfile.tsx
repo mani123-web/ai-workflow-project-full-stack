@@ -10,7 +10,7 @@ export default function UserProfile() {
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
-
+  const isCredentialsUser = session?.user?.provider === "credentials";
   return (
     <div className="flex items-center gap-5">
       <div className="relative">
@@ -38,11 +38,14 @@ export default function UserProfile() {
               <p className="text-sm text-gray-500">{session?.user?.email}</p>
             </div>
 
-            <button
-              className="w-full text-left px-4 py-3 hover:bg-gray-100"
-            >
-              Update Profile
-            </button>
+            {isCredentialsUser && (
+              <button
+                className="w-full text-left px-4 py-3 hover:bg-gray-100"
+                onClick={() => router.push("/dashboard/settings")}
+              >
+                Update Profile
+              </button>
+            )}
 
             <button
               onClick={() =>

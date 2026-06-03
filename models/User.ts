@@ -13,6 +13,7 @@ export interface IUser extends Document {
 
   resetToken?: string;
   resetTokenExpiry?: Date;
+  role: "admin" | "user";
 
   createdAt: Date;
   updatedAt: Date;
@@ -22,7 +23,7 @@ const UserSchema = new Schema<IUser>(
   {
     name: {
       type: String,
-      required: true,
+      required: true, 
       trim: true,
     },
 
@@ -60,6 +61,11 @@ const UserSchema = new Schema<IUser>(
 
     resetTokenExpiry: {
       type: Date,
+    },
+     role: {
+      type: String,
+      enum: ["admin", "user"],
+      default: "user",
     },
   },
   {

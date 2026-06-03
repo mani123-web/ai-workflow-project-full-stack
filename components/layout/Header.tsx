@@ -12,15 +12,17 @@ export default function Header() {
 
   const [open, setOpen] = useState(false);
 
-  return (
-    <header className=" bg-white border-slate-200 border-2 px-5 py-3 h-18 flex items-center justify-between sticky top-0 z-10 ">
-      <div>
-        <h3 className="font-bold text-xl">
-          AI Workflow Platform
-        </h3>
-      </div>
+ return (
+   <header className="h-16 bg-white border-b border-slate-200 px-4 md:px-6 flex items-center justify-between gap-4 sticky top-0 z-10">
+  <div className="flex-1 min-w-0">
+    <h3 className="font-bold text-lg md:text-xl truncate">
+      AI Workflow Platform
+    </h3>
+  </div>
 
-      <UserProfile />
-    </header>
+  <div className="shrink-0">
+    <UserProfile />
+  </div>
+</header>
   );
 }

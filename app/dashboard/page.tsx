@@ -11,12 +11,11 @@ export default async function DashboardPage() {
     .toUpperCase() ?? "U";
 
   return (
-    <main className="min-h-screen bg-blue-100 p-6">
+    <main className="min-h-screen bg-sky-50 border-2 border-slate-100 p-5 m-1">
 
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <p className="text-sm text-gray-400 mb-0.5">Good morning</p>
           <h1 className="text-xl font-semibold text-gray-900">
             {session?.user?.name ?? "User"}
           </h1>

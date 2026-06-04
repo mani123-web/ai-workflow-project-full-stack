@@ -12,7 +12,10 @@ const UploadedFileSchema = new Schema(
     mimeType: String,
     size: Number,
 
-    userId: { type: Schema.Types.ObjectId, ref: "User" },
+   userId: {
+  type: String,
+  required: true,
+},
   },
   { timestamps: true }
 );

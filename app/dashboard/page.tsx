@@ -27,7 +27,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="w-full space-y-8 min-w-0 min-h-screen">
+    <div className="w-full space-y-8 min-w-0 min-h-screen bg-sky-50 p-5">
       {/* Welcome */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6">
         <div className="flex items-center gap-4 min-w-0">

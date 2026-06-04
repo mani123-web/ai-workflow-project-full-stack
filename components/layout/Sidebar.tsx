@@ -56,7 +56,7 @@ export default function Sidebar() {
   return (
     <aside
       className={`
-        h-screen
+        h-min-screen
         self-stretch
         sticky
         top-0

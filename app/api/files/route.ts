@@ -193,16 +193,14 @@ if (file.size > MAX_SIZE) {
         status: 201,
       }
     );
-  } catch (error) {
+  }  catch (error) {
+    console.error("Upload error:", error); // ⬅️ yeh add karo
     return NextResponse.json(
       {
         success: false,
-        message:
-          "Upload failed",
+        message: "Upload failed",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }

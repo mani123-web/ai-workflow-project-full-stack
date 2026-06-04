@@ -162,6 +162,14 @@ const [selectedFile, setSelectedFile] =
                   >
                     Delete
                   </button>
+                  <a
+  href={file.cloudinaryUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="px-3 py-2 rounded-lg bg-slate-900 text-white"
+>
+  Download
+</a>
                 </div>
               </div>
             )

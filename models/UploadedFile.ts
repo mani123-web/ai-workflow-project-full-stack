@@ -3,8 +3,12 @@ import mongoose, { Schema } from "mongoose";
 const UploadedFileSchema = new Schema(
   {
     originalName: String,
-    firebaseUrl: String,
-
+     cloudinaryUrl: String,        
+    cloudinaryPublicId: String, 
+     resourceType: {            
+      type: String,
+      default: "raw",
+    },
     mimeType: String,
     size: Number,
 

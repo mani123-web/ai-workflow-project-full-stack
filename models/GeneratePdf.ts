@@ -4,8 +4,8 @@ const GeneratedPdfSchema = new Schema(
   {
     fileName: String,
 
-    firebaseUrl: String,
-
+     cloudinaryUrl: String,        
+    cloudinaryPublicId: String, 
     workflowExecutionId: {
       type: Schema.Types.ObjectId,
       ref: "WorkflowExecution",

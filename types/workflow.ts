@@ -1,13 +1,30 @@
 export const WORKFLOW_NODES = [
   "start",
-  "formInput",
-  "aiPrompt",
-  "fileUpload",
-  "pdfGenerator",
-  "webhook",
-  "condition",
-  "email",
   "end",
+  "condition",
+  "delay",
+  "webhook",
+
+  "formSelector",
+  "formInput",
+  "formValidation",
+
+  "prompt",
+  "aiModel",
+  "aiOutput",
+
+  "generatePDF",
+  "generateDOCX",
+  "mergePDF",
+
+  "cloudinaryStorage",
+  "downloadFile",
+  "deleteFile",
+  "fileUpload", 
+
+  "email",
+  "notification",
+  "webhookAction",
 ] as const;
 
 export type WorkflowNodeType =

@@ -3,45 +3,43 @@
 import {
   Play,
   Square,
-  FileText,
-  Brain,
-  Upload,
-  FileOutput,
-  Webhook,
   GitBranch,
+  Clock3,
+  Webhook,
+
+  ListChecks,
+  FileText,
+  ShieldCheck,
+
+  Brain,
+  Cpu,
+  Sparkles,
+
+  FileOutput,
+  FilePlus2,
+  Files,
+
+  Cloud,
+  Download,
+  Trash2,
+
   Mail,
+  Bell,
+  Send,
+   Upload,
 } from "lucide-react";
 
 const nodes = [
+  // Core
   {
     type: "start",
     label: "Start",
     icon: Play,
   },
   {
-    type: "formInput",
-    label: "Form Input",
-    icon: FileText,
-  },
-  {
-    type: "aiPrompt",
-    label: "AI Prompt",
-    icon: Brain,
-  },
-  {
-    type: "fileUpload",
-    label: "File Upload",
-    icon: Upload,
-  },
-  {
-    type: "pdfGenerator",
-    label: "PDF Generator",
-    icon: FileOutput,
-  },
-  {
-    type: "webhook",
-    label: "Webhook",
-    icon: Webhook,
+    type: "end",
+    label: "End",
+    icon: Square,
   },
   {
     type: "condition",
@@ -49,15 +47,105 @@ const nodes = [
     icon: GitBranch,
   },
   {
+    type: "delay",
+    label: "Delay",
+    icon: Clock3,
+  },
+  {
+    type: "webhook",
+    label: "Webhook",
+    icon: Webhook,
+  },
+
+  // Form
+  {
+    type: "formSelector",
+    label: "Form Selector",
+    icon: ListChecks,
+  },
+  {
+    type: "formInput",
+    label: "Form Input",
+    icon: FileText,
+  },
+  {
+    type: "formValidation",
+    label: "Form Validation",
+    icon: ShieldCheck,
+  },
+
+  // AI
+  {
+    type: "prompt",
+    label: "Prompt",
+    icon: Brain,
+  },
+  {
+    type: "aiModel",
+    label: "AI Model",
+    icon: Cpu,
+  },
+  {
+    type: "aiOutput",
+    label: "AI Output",
+    icon: Sparkles,
+  },
+
+  // Documents
+  {
+    type: "generatePDF",
+    label: "Generate PDF",
+    icon: FileOutput,
+  },
+  {
+    type: "generateDOCX",
+    label: "Generate DOCX",
+    icon: FilePlus2,
+  },
+  {
+    type: "mergePDF",
+    label: "Merge PDF",
+    icon: Files,
+  },
+
+  // Storage (Firebase → Cloudinary)
+  {
+    type: "cloudinaryStorage",
+    label: "Cloudinary Storage",
+    icon: Cloud,
+  },
+  {
+    type: "downloadFile",
+    label: "Download File",
+    icon: Download,
+  },
+  {
+    type: "deleteFile",
+    label: "Delete File",
+    icon: Trash2,
+  },
+
+  // Communication
+  {
     type: "email",
     label: "Email",
     icon: Mail,
   },
   {
-    type: "end",
-    label: "End",
-    icon: Square,
+    type: "notification",
+    label: "Notification",
+    icon: Bell,
   },
+  {
+    type: "webhookAction",
+    label: "Webhook Action",
+    icon: Send,
+  },
+  {
+  type: "fileUpload",
+  label: "File Upload",
+  icon: Upload,
+},
 ];
 
 export default function NodePalette() {
@@ -72,20 +160,20 @@ export default function NodePalette() {
           const Icon = node.icon;
 
           return (
-           <div
-  key={node.type}
-  draggable
-  onDragStart={(event) => {
-    event.dataTransfer.setData(
-      "application/reactflow",
-      node.type
-    );
+            <div
+              key={node.type}
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.setData(
+                  "application/reactflow",
+                  node.type
+                );
 
-    event.dataTransfer.effectAllowed =
-      "move";
-  }}
-  className="flex items-center gap-3 border rounded-lg p-3 cursor-move hover:bg-slate-50"
->
+                event.dataTransfer.effectAllowed =
+                  "move";
+              }}
+              className="flex items-center gap-3 border rounded-lg p-3 cursor-move hover:bg-slate-50"
+            >
               <Icon size={18} />
 
               <span>

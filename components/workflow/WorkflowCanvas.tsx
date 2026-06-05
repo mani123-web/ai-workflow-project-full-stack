@@ -1,5 +1,5 @@
 "use client";
-
+import { nodeTypes } from "./nodeTypes";
 import {
   ReactFlow, Background, Controls, MiniMap,
   addEdge, useNodesState, useEdgesState,
@@ -36,7 +36,7 @@ export default function WorkflowCanvas() {
 
       const newNode = {
         id: crypto.randomUUID(),
-        type: "default",
+        type,
         position,
         data: { label: type },
       };
@@ -57,7 +57,8 @@ export default function WorkflowCanvas() {
       <div className="flex-1" ref={reactFlowWrapper}>
         <ReactFlow
           nodes={nodes}       
-          edges={edges}        
+          edges={edges}   
+          nodeTypes={nodeTypes}     
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}

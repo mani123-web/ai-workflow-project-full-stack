@@ -14,9 +14,24 @@ import Link from "next/link";
 interface Props {
   workflowId?: string;
 }
+
 export default function WorkflowCanvas({
   workflowId,
 }: Props) {
+  
+  //node delete edge delete if wrong drag and drop 
+  const onNodesDelete = useCallback((deletedNodes: Node[]) => {
+  setNodes((nds) =>
+    nds.filter((n) => !deletedNodes.find((d) => d.id === n.id))
+  );
+}, []);
+
+const onEdgesDelete = useCallback((deletedEdges: Edge[]) => {
+  setEdges((eds) =>
+    eds.filter((e) => !deletedEdges.find((d) => d.id === e.id))
+  );
+}, []);
+
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [rfInstance, setRfInstance] = useState<any>(null);
 
@@ -202,18 +217,12 @@ const updateNodeData = (
         >
           Save Workflow
         </button>
-   <Link
-  href="/dashboard/workflows"
-  className="px-4 py-2 bg-slate-500 text-white rounded-lg ml-2 flex items-center justify-center"
->
-  Load Workflow
-</Link>
       </div>
  
    
       <NodePalette />
       <div className="flex-1" ref={reactFlowWrapper}>
-        <ReactFlow
+        <ReactFlow style={{ width: "100%", height: "100%" }}
           nodes={nodes}       
           edges={edges}   
           nodeTypes={nodeTypes} 
@@ -224,6 +233,7 @@ const updateNodeData = (
           onDrop={onDrop}
           onDragOver={onDragOver}
           onInit={setRfInstance}  
+            deleteKeyCode={["Backspace", "Delete"]}
           fitView
         >
           <MiniMap />

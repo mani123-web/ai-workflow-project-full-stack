@@ -7,11 +7,16 @@ import {
   addEdge, useNodesState, useEdgesState,
   Connection, Edge,
 } from "reactflow";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "reactflow/dist/style.css";
 import NodePalette from "./NodePalette";
-
-export default function WorkflowCanvas() {
+import Link from "next/link";
+interface Props {
+  workflowId?: string;
+}
+export default function WorkflowCanvas({
+  workflowId,
+}: Props) {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [rfInstance, setRfInstance] = useState<any>(null);
 
@@ -98,6 +103,11 @@ const loadWorkflow =
       );
     }
   };
+  useEffect(() => {
+  if (workflowId) {
+    loadWorkflow(workflowId);
+  }
+}, [workflowId]);
   //save workflow
   const saveWorkflow =
   async () => {
@@ -105,6 +115,8 @@ const loadWorkflow =
     alert("Please add at least one node before saving.");
     return;
   }
+    const name = prompt("name of workflow:"); 
+  if (!name) return;
     try {
       const res =
         await fetch(
@@ -117,8 +129,7 @@ const loadWorkflow =
             },
 
             body: JSON.stringify({
-              name:
-                "Workflow Builder",
+              name,
 
               type:
                 "hybrid",
@@ -191,16 +202,12 @@ const updateNodeData = (
         >
           Save Workflow
         </button>
-        <button
-           onClick={() =>
-    loadWorkflow(
-      '6a2298ef2a3cd123fba2fdfb'
-    )
-  }
-          className="px-4 py-2 bg-slate-500 text-white rounded-lg ml-2"
-        >
-          Load Workflow
-        </button>
+   <Link
+  href="/dashboard/workflows"
+  className="px-4 py-2 bg-slate-500 text-white rounded-lg ml-2 flex items-center justify-center"
+>
+  Load Workflow
+</Link>
       </div>
  
    

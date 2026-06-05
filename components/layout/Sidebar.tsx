@@ -12,6 +12,7 @@ import {
   Bot,
   Activity,
   FolderOpen,
+  GitBranch,
 } from "lucide-react";
 
 const menuItems = [
@@ -45,6 +46,11 @@ const menuItems = [
     href: "/dashboard/files",
     icon: FolderOpen,
   },
+  {
+  name: "Workflow Builder",
+  href: "/dashboard/workflows/builder",
+  icon: GitBranch,
+}
 ];
 
 export default function Sidebar() {

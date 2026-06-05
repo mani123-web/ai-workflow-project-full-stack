@@ -101,6 +101,10 @@ const loadWorkflow =
   //save workflow
   const saveWorkflow =
   async () => {
+    if (nodes.length === 0) {
+    alert("Please add at least one node before saving.");
+    return;
+  }
     try {
       const res =
         await fetch(
@@ -190,7 +194,7 @@ const updateNodeData = (
         <button
            onClick={() =>
     loadWorkflow(
-      '6a227453c7099fdfb4ca394a'
+      '6a2298ef2a3cd123fba2fdfb'
     )
   }
           className="px-4 py-2 bg-slate-500 text-white rounded-lg ml-2"

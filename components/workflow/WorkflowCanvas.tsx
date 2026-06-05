@@ -1,5 +1,7 @@
 "use client";
 import { nodeTypes } from "./nodeTypes";
+import { Node } from "reactflow";
+import NodeConfigPanel from "./NodeConfigPanel";
 import {
   ReactFlow, Background, Controls, MiniMap,
   addEdge, useNodesState, useEdgesState,
@@ -15,7 +17,19 @@ export default function WorkflowCanvas() {
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-
+  //node slection state and handleer
+const [
+  selectedNode,
+  setSelectedNode,
+] = useState<Node | null>(
+  null
+);
+const onNodeClick = (
+  _: any,
+  node: Node
+) => {
+  setSelectedNode(node);
+};
   const onConnect = useCallback(
     (params: Edge | Connection) => setEdges((eds) => addEdge(params, eds)),
     [setEdges],
@@ -26,8 +40,6 @@ export default function WorkflowCanvas() {
       event.preventDefault();
       const type = event.dataTransfer.getData("application/reactflow");
       if (!type || !rfInstance || !reactFlowWrapper.current) return;
-
-      // ✅ Canvas bounds se actual flow position nikalo
       const bounds = reactFlowWrapper.current.getBoundingClientRect();
       const position = rfInstance.screenToFlowPosition({
         x: event.clientX - bounds.left,
@@ -50,15 +62,70 @@ export default function WorkflowCanvas() {
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
   }, []);
+  //save workflow
+  const saveWorkflow =
+  async () => {
+    try {
+      const res =
+        await fetch(
+          "/api/workflows",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify({
+              name:
+                "Workflow Builder",
+
+              type:
+                "hybrid",
+
+              nodes,
+
+              edges,
+            }),
+          }
+        );
+
+      const result =
+        await res.json();
+
+      if (
+        result.success
+      ) {
+        alert(
+          "Workflow Saved"
+        );
+      }
+    } catch {
+      alert(
+        "Save Failed"
+      );
+    }
+  };
 
   return (
-    <div className="flex h-full m-2 p-2">
+    <div className="flex h-full m-2 p-2 bg-slate-100">
+       {/* ✅ Save button — canvas ke upar */}
+      <div className="flex justify-end p-2 border-b bg-white">
+        <button
+         onClick={saveWorkflow}
+          className="px-4 py-2 bg-slate-900 text-white rounded-lg"
+        >
+          Save Workflow
+        </button>
+      </div>
+   
       <NodePalette />
       <div className="flex-1" ref={reactFlowWrapper}>
         <ReactFlow
           nodes={nodes}       
           edges={edges}   
-          nodeTypes={nodeTypes}     
+          nodeTypes={nodeTypes} 
+           onNodeClick={onNodeClick}    
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
@@ -72,6 +139,11 @@ export default function WorkflowCanvas() {
           <Background />
         </ReactFlow>
       </div>
+        <NodeConfigPanel
+    selectedNode={
+      selectedNode
+    }
+  />
     </div>
   );
 }

@@ -62,6 +62,42 @@ const onNodeClick = (
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
   }, []);
+
+//load workflow
+const loadWorkflow =
+  async (
+    workflowId: string
+  ) => {
+    try {
+      const res =
+        await fetch(
+          `/api/workflows/${workflowId}`
+        );
+
+      const result =
+        await res.json();
+
+      if (
+        result.success
+      ) {
+        setNodes(
+          result.data
+            .nodes || []
+        );
+
+        setEdges(
+          result.data
+            .edges || []
+        );
+      }
+    } catch (
+      error
+    ) {
+      console.error(
+        error
+      );
+    }
+  };
   //save workflow
   const saveWorkflow =
   async () => {
@@ -92,6 +128,8 @@ const onNodeClick = (
 
       const result =
         await res.json();
+        console.log(nodes);
+        console.log(result);
 
       if (
         result.success
@@ -106,6 +144,38 @@ const onNodeClick = (
       );
     }
   };
+const updateNodeData = (
+  nodeId: string,
+  key: string,
+  value: string
+) => {
+  setNodes((nds) =>
+    nds.map((node) => {
+      if (node.id === nodeId) {
+        const updated = {
+          ...node,
+          data: {
+            ...node.data,
+            [key]: value,
+          },
+        };
+
+        if (
+          selectedNode?.id === nodeId
+        ) {
+          setSelectedNode(
+            updated as Node
+          );
+        }
+
+        return updated;
+      }
+
+      return node;
+    })
+  );
+};
+
 
   return (
     <div className="flex h-full m-2 p-2 bg-slate-100">
@@ -117,7 +187,18 @@ const onNodeClick = (
         >
           Save Workflow
         </button>
+        <button
+           onClick={() =>
+    loadWorkflow(
+      '6a227453c7099fdfb4ca394a'
+    )
+  }
+          className="px-4 py-2 bg-slate-500 text-white rounded-lg ml-2"
+        >
+          Load Workflow
+        </button>
       </div>
+ 
    
       <NodePalette />
       <div className="flex-1" ref={reactFlowWrapper}>
@@ -139,11 +220,12 @@ const onNodeClick = (
           <Background />
         </ReactFlow>
       </div>
-        <NodeConfigPanel
-    selectedNode={
-      selectedNode
-    }
-  />
+    <NodeConfigPanel
+  selectedNode={selectedNode}
+  updateNodeData={
+    updateNodeData
+  }
+/>
     </div>
   );
 }

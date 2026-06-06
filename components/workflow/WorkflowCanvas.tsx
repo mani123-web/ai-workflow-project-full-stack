@@ -273,6 +273,7 @@ return (
       </div>
 
       {/* Desktop Config */}
+      {selectedNode && (
    <aside className="hidden w-40 shrink-0 md:block relative">
 
   {selectedNode && (
@@ -290,6 +291,7 @@ return (
   />
 
 </aside>
+)}
     </div>
 
     {/* Mobile Node Drawer */}

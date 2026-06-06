@@ -16,11 +16,11 @@ export default function NodeConfigPanel({
   updateNodeData,
 }: Props) {
   if (!selectedNode) {
-    return (
-      <div className="h-full w-full bg-white p-4 text-sm text-slate-500">
-        Select a node to configure it.
-      </div>
-    );
+    return null// (
+     // <div className="h-full w-full bg-white p-4 text-sm text-slate-500">
+        //Select a node to configure it.
+     // </div>
+   // );
   }
 
   const type = selectedNode.type;

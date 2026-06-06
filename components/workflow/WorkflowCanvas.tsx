@@ -1,6 +1,6 @@
 "use client";
 import { nodeTypes } from "./nodeTypes";
-import { Node } from "reactflow";
+import { Node, ReactFlowInstance } from "reactflow";
 import NodeConfigPanel from "./NodeConfigPanel";
 import {
   ReactFlow, Background, Controls, MiniMap,
@@ -10,7 +10,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import "reactflow/dist/style.css";
 import NodePalette from "./NodePalette";
-import Link from "next/link";
 interface Props {
   workflowId?: string;
 }
@@ -18,25 +17,27 @@ interface Props {
 export default function WorkflowCanvas({
   workflowId,
 }: Props) {
-  
+  const [showPalette, setShowPalette] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
+  const [rfInstance, setRfInstance] =
+    useState<ReactFlowInstance | null>(null);
+
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   //node delete edge delete if wrong drag and drop 
   const onNodesDelete = useCallback((deletedNodes: Node[]) => {
   setNodes((nds) =>
     nds.filter((n) => !deletedNodes.find((d) => d.id === n.id))
   );
-}, []);
+}, [setNodes]);
 
 const onEdgesDelete = useCallback((deletedEdges: Edge[]) => {
   setEdges((eds) =>
     eds.filter((e) => !deletedEdges.find((d) => d.id === e.id))
   );
-}, []);
+}, [setEdges]);
 
-  const reactFlowWrapper = useRef<HTMLDivElement>(null);
-  const [rfInstance, setRfInstance] = useState<any>(null);
-
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   //node slection state and handleer
 const [
   selectedNode,
@@ -44,11 +45,13 @@ const [
 ] = useState<Node | null>(
   null
 );
+
 const onNodeClick = (
-  _: any,
+  _: React.MouseEvent,
   node: Node
 ) => {
   setSelectedNode(node);
+  setShowConfig(true);
 };
   const onConnect = useCallback(
     (params: Edge | Connection) => setEdges((eds) => addEdge(params, eds)),
@@ -84,7 +87,7 @@ const onNodeClick = (
   }, []);
 
 //load workflow
-const loadWorkflow =
+const loadWorkflow = useCallback(
   async (
     workflowId: string
   ) => {
@@ -117,12 +120,14 @@ const loadWorkflow =
         error
       );
     }
-  };
+  },
+  [setEdges, setNodes]
+);
   useEffect(() => {
   if (workflowId) {
     loadWorkflow(workflowId);
   }
-}, [workflowId]);
+}, [loadWorkflow, workflowId]);
   //save workflow
   const saveWorkflow =
   async () => {
@@ -206,34 +211,59 @@ const updateNodeData = (
   );
 };
 
+return (
+  <div className="flex flex-col h-screen bg-slate-100">
 
-  return (
-    <div className="flex h-full m-2 p-2 bg-slate-100">
-       {/* ✅ Save button — canvas ke upar */}
-      <div className="flex justify-end p-2 border-b bg-white">
-        <button
-         onClick={saveWorkflow}
-          className="px-4 py-2 bg-slate-900 text-white rounded-lg"
-        >
-          Save Workflow
-        </button>
+    {/* Header */}
+    <div className="flex items-center justify-between p-2 bg-white border-b">
+
+      {/* Mobile Menu */}
+      <button
+        onClick={() => setShowPalette(true)}
+        className="md:hidden px-3 py-2 border rounded-lg"
+      >
+        ☰ Nodes
+      </button>
+
+      <button
+        onClick={saveWorkflow}
+        className="px-4 py-2 bg-slate-900 text-white rounded-lg"
+      >
+        Save Workflow
+      </button>
+    </div>
+
+    {/* Main Layout */}
+    <div className="flex flex-1 overflow-hidden">
+
+      {/* Desktop Palette */}
+      <div className="hidden md:block md:shrink-0 min-h-0">
+        <NodePalette />
       </div>
- 
-   
-      <NodePalette />
-      <div className="flex-1" ref={reactFlowWrapper}>
-        <ReactFlow style={{ width: "100%", height: "100%" }}
-          nodes={nodes}       
-          edges={edges}   
-          nodeTypes={nodeTypes} 
-           onNodeClick={onNodeClick}    
+
+      {/* Canvas */}
+      <div
+        ref={reactFlowWrapper}
+        className="flex-1 min-w-0"
+      >
+        <ReactFlow
+          style={{
+            width: "100%",
+            height: "100%",
+          }}
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          onNodeClick={onNodeClick}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          onNodesDelete={onNodesDelete}
+          onEdgesDelete={onEdgesDelete}
           onConnect={onConnect}
           onDrop={onDrop}
           onDragOver={onDragOver}
-          onInit={setRfInstance}  
-            deleteKeyCode={["Backspace", "Delete"]}
+          onInit={setRfInstance}
+          deleteKeyCode={["Backspace", "Delete"]}
           fitView
         >
           <MiniMap />
@@ -241,12 +271,100 @@ const updateNodeData = (
           <Background />
         </ReactFlow>
       </div>
-    <NodeConfigPanel
-  selectedNode={selectedNode}
-  updateNodeData={
-    updateNodeData
-  }
-/>
+
+      {/* Desktop Config */}
+   <aside className="hidden w-40 shrink-0 md:block relative">
+
+  {selectedNode && (
+    <button
+      onClick={() => setSelectedNode(null)}
+      className="absolute top-2 right-2 z-50 text-lg text-red-300 font-bold border-2 border-green-50"
+    >
+      ✕
+    </button>
+  )}
+
+  <NodeConfigPanel
+    selectedNode={selectedNode}
+    updateNodeData={updateNodeData}
+  />
+
+</aside>
     </div>
-  );
+
+    {/* Mobile Node Drawer */}
+    {showPalette && (
+      <div className="fixed inset-0 z-50 md:hidden">
+
+        <div
+          className="absolute inset-0 bg-black/50"
+          onClick={() =>
+            setShowPalette(false)
+          }
+        />
+
+        <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-xl overflow-auto">
+
+          <div className="flex justify-between items-center p-3 border-b">
+            <h2 className="font-semibold">
+              Workflow Nodes
+            </h2>
+
+            <button
+              onClick={() =>
+                setShowPalette(false)
+              }
+            >
+              ✕
+            </button>
+          </div>
+
+          <NodePalette />
+        </div>
+      </div>
+    )}
+
+    {/* Mobile Config Drawer */}
+    {showConfig &&
+      selectedNode && (
+        <div className="fixed inset-0 z-50 md:hidden">
+
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() =>
+              setShowConfig(false)
+            }
+          />
+
+          <div className="absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-hidden rounded-t-2xl bg-white shadow-xl">
+
+            <div className="flex justify-between items-center p-3 border-b">
+
+              <h2 className="font-semibold">
+                Node Configuration
+              </h2>
+
+              <button
+                onClick={() =>
+                  setShowConfig(false)
+                }
+              >
+                ✕
+              </button>
+            </div>
+
+            <NodeConfigPanel
+              selectedNode={
+                selectedNode
+              }
+              updateNodeData={
+                updateNodeData
+              }
+            />
+          </div>
+        </div>
+      )}
+  </div>
+);
+
 }

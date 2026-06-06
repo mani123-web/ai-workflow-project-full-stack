@@ -11,6 +11,36 @@ export default async function WorkflowsPage() {
         createdAt: -1,
       })
       .lean();
+      const deleteWorkflow =
+  async (
+    workflowId: string
+  ) => {
+    const confirmed =
+      window.confirm(
+        "Delete workflow?"
+      );
+
+    if (!confirmed)
+      return;
+
+    const res =
+      await fetch(
+        `/api/workflows/${workflowId}`,
+        {
+          method:
+            "DELETE",
+        }
+      );
+
+    const result =
+      await res.json();
+
+    if (
+      result.success
+    ) {
+      window.location.reload();
+    }
+  };
 
   return (
     <div className="min-h-screen space-y-3 m-2 p-5 bg-sky-50">

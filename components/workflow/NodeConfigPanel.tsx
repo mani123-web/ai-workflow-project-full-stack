@@ -17,8 +17,8 @@ export default function NodeConfigPanel({
 }: Props) {
   if (!selectedNode) {
     return (
-      <div className="w-40 border-l bg-white p-4">
-        Select a node
+      <div className="h-full w-full bg-white p-4 text-sm text-slate-500">
+        Select a node to configure it.
       </div>
     );
   }
@@ -26,7 +26,7 @@ export default function NodeConfigPanel({
   const type = selectedNode.type;
 
   return (
-    <div className="w-55 border-l bg-sky-50 p-4">
+    <div className="h-full w-full overflow-y-auto border-l bg-sky-50 p-4">
       <h2 className="font-semibold text-lg mb-4">
         Node Configuration
       </h2>

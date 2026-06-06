@@ -151,7 +151,7 @@ const nodes = [
 ];
 export default function NodePalette() {
   return (
-    <div className="w-55 bg-sky-50 border-r p-4 overflow-y-auto">
+    <div className="w-45 h-full bg-sky-50 border-r p-4 overflow-y-auto">
       <h2 className="font-semibold text-lg mb-4">Workflow Nodes</h2>
 
       <div className="space-y-3">

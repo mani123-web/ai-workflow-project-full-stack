@@ -71,3 +71,39 @@ export async function PUT(
     );
   }
 }
+export async function DELETE(
+  _: Request,
+  {
+    params,
+  }: {
+    params: Promise<{
+      id: string;
+    }>;
+  }
+) {
+  try {
+    const { id } =
+      await params;
+
+    await FormService.deleteForm(
+      id
+    );
+
+    return Response.json({
+      success: true,
+    });
+  } catch (
+    error: any
+  ) {
+    return Response.json(
+      {
+        success: false,
+        message:
+          error.message,
+      },
+      {
+        status: 400,
+      }
+    );
+  }
+}

@@ -4,193 +4,116 @@ interface Props {
   fields: any[];
 }
 
-export default function FormRenderer({
-  fields,
-}: Props) {
+export default function FormRenderer({ fields }: Props) {
   return (
-    <form className="space-y-4">
+    <form className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
 
-      {fields.map(
-        (field, index) => {
+      {fields.map((field, index) => {
+        switch (field.type) {
 
-          switch (
-            field.type
-          ) {
+          case "text":
+          case "email":
+          case "number":
+          case "date":
+            return (
+              <div key={index} className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700">
+                  {field.label}
+                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <input
+                  type={field.type}
+                  placeholder={field.placeholder}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition"
+                />
+              </div>
+            );
 
-            case "text":
-            case "email":
-            case "number":
-            case "date":
-              return (
-                <div
-                  key={index}
-                >
-                  <label className="block mb-1 font-medium">
-                    {
-                      field.label
-                    }
+          case "textarea":
+            return (
+              <div key={index} className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700">
+                  {field.label}
+                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <textarea
+                  placeholder={field.placeholder}
+                  rows={4}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition resize-none"
+                />
+              </div>
+            );
+
+          case "file":
+            return (
+              <div key={index} className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700">
+                  {field.label}
+                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <input
+                  type="file"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
+                />
+              </div>
+            );
+
+          case "select":
+            return (
+              <div key={index} className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700">
+                  {field.label}
+                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <select className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition bg-white">
+                  <option value="">Select an option</option>
+                  {field.options?.map((option: string, idx: number) => (
+                    <option key={idx}>{option}</option>
+                  ))}
+                </select>
+              </div>
+            );
+
+          case "radio":
+            return (
+              <div key={index} className="flex flex-col gap-2">
+                <label className="text-sm font-medium text-gray-700">
+                  {field.label}
+                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                {field.options?.map((option: string, idx: number) => (
+                  <label key={idx} className="flex items-center gap-2.5 text-sm text-gray-600 cursor-pointer">
+                    <input type="radio" name={field.label} className="accent-slate-900" />
+                    {option}
                   </label>
+                ))}
+              </div>
+            );
 
-                  <input
-                    type={
-                      field.type
-                    }
-                    placeholder={
-                      field.placeholder
-                    }
-                    className="w-full border rounded-lg p-2"
-                  />
-                </div>
-              );
-
-            case "textarea":
-              return (
-                <div
-                  key={index}
-                >
-                  <label className="block mb-1 font-medium">
-                    {
-                      field.label
-                    }
+          case "checkbox":
+            return (
+              <div key={index} className="flex flex-col gap-2">
+                <label className="text-sm font-medium text-gray-700">
+                  {field.label}
+                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                {field.options?.map((option: string, idx: number) => (
+                  <label key={idx} className="flex items-center gap-2.5 text-sm text-gray-600 cursor-pointer">
+                    <input type="checkbox" className="accent-slate-900" />
+                    {option}
                   </label>
+                ))}
+              </div>
+            );
 
-                  <textarea
-                    placeholder={
-                      field.placeholder
-                    }
-                    className="w-full border rounded-lg p-2"
-                  />
-                </div>
-              );
-
-            case "file":
-              return (
-                <div
-                  key={index}
-                >
-                  <label className="block mb-1 font-medium">
-                    {
-                      field.label
-                    }
-                  </label>
-
-                  <input
-                    type="file"
-                    className="w-full border rounded-lg p-2"
-                  />
-                </div>
-              );
-
-            case "select":
-              return (
-                <div
-                  key={index}
-                >
-                  <label className="block mb-1 font-medium">
-                    {
-                      field.label
-                    }
-                  </label>
-
-                  <select className="w-full border rounded-lg p-2">
-
-                    {field.options?.map(
-                      (
-                        option: string,
-                        idx: number
-                      ) => (
-                        <option
-                          key={
-                            idx
-                          }
-                        >
-                          {
-                            option
-                          }
-                        </option>
-                      )
-                    )}
-
-                  </select>
-                </div>
-              );
-
-            case "radio":
-              return (
-                <div
-                  key={index}
-                >
-                  <label className="block font-medium mb-2">
-                    {
-                      field.label
-                    }
-                  </label>
-
-                  {field.options?.map(
-                    (
-                      option: string,
-                      idx: number
-                    ) => (
-                      <label
-                        key={idx}
-                        className="flex gap-2"
-                      >
-                        <input
-                          type="radio"
-                          name={
-                            field.label
-                          }
-                        />
-
-                        {
-                          option
-                        }
-                      </label>
-                    )
-                  )}
-                </div>
-              );
-
-            case "checkbox":
-              return (
-                <div
-                  key={index}
-                >
-                  <label className="block font-medium mb-2">
-                    {
-                      field.label
-                    }
-                  </label>
-
-                  {field.options?.map(
-                    (
-                      option: string,
-                      idx: number
-                    ) => (
-                      <label
-                        key={idx}
-                        className="flex gap-2"
-                      >
-                        <input type="checkbox" />
-
-                        {
-                          option
-                        }
-                      </label>
-                    )
-                  )}
-                </div>
-              );
-
-            default:
-              return null;
-          }
+          default:
+            return null;
         }
-      )}
+      })}
 
       <button
         type="submit"
-        className="px-4 py-2 bg-slate-900 text-white rounded-lg"
+        className="w-full py-2.5 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-700 transition"
       >
         Submit
       </button>

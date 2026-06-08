@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import Form from "@/models/Form";
+import FormCard from "./FormCard";
 
 export default async function FormsPage() {
   await connectDB();
+ const rawForms = await Form.find().sort({ createdAt: -1 }).lean();
+  const forms = JSON.parse(JSON.stringify(rawForms)); // YE ADD KARO
 
-  const forms =
-    await Form.find()
-      .sort({
-        createdAt: -1,
-      })
-      .lean();
 
   return (
     <div className="p-6 space-y-4 min-h-screen bg-sky-50">
@@ -30,34 +27,16 @@ export default async function FormsPage() {
 
       </div>
 
-      {forms.map(
-        (form: any) => (
-          <div
-            key={form._id}
-            className="border rounded-lg p-4 bg-white"
-          >
-            <h2 className="font-semibold">
-              {form.name}
-            </h2>
-
-            <p className="text-sm text-slate-500">
-              {form.description}
-            </p>
-
-            <div className="flex gap-2 mt-3">
-
-              <Link
-                href={`/dashboard/forms/${form._id}`}
-                className="px-3 py-2 bg-blue-600 text-white rounded-lg"
-              >
-                Edit
-              </Link>
-
-            </div>
-
-          </div>
-        )
-      )}
+      {
+  forms.map(
+    (form: any) => (
+      <FormCard
+        key={form._id}
+        form={form}
+      />
+    )
+  )
+}
     </div>
   );
 }

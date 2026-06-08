@@ -10,5 +10,11 @@ export class FormResponseService {
       data
     );
   }
-
+static async getResponses(
+  formId: string
+) {
+  return FormResponseRepository.getByFormId(
+    formId
+  );
+}
 }

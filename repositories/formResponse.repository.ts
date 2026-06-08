@@ -11,4 +11,14 @@ export class FormResponseRepository {
     );
   }
 
+
+static async getByFormId(
+  formId: string
+) {
+  return FormResponse.find({
+    formId,
+  }).sort({
+    createdAt: -1,
+  });
+}
 }

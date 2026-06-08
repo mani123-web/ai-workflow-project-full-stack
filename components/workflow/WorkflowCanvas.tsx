@@ -215,15 +215,17 @@ return (
   <div className="flex flex-col h-screen bg-slate-100">
 
     {/* Header */}
-    <div className="flex items-center justify-between p-2 bg-white border-b">
+    <div className="flex items-center justify-end p-2 bg-white border-b">
 
       {/* Mobile Menu */}
+      {/*
       <button
         onClick={() => setShowPalette(true)}
         className="md:hidden px-3 py-2 border rounded-lg"
       >
         ☰ Nodes
       </button>
+      */}
 
       <button
         onClick={saveWorkflow}
@@ -237,7 +239,7 @@ return (
     <div className="flex flex-1 overflow-hidden">
 
       {/* Desktop Palette */}
-      <div className="hidden md:block md:shrink-0 min-h-0">
+      <div className=" md:shrink-0 min-h-0">
         <NodePalette />
       </div>
 
@@ -295,6 +297,8 @@ return (
     </div>
 
     {/* Mobile Node Drawer */}
+    {/*
+    
     {showPalette && (
       <div className="fixed inset-0 z-50 md:hidden">
 
@@ -325,7 +329,7 @@ return (
         </div>
       </div>
     )}
-
+*/}
     {/* Mobile Config Drawer */}
     {showConfig &&
       selectedNode && (

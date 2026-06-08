@@ -1,16 +1,50 @@
 "use client";
-
+import { useState } from "react";
 interface Props {
+  formId: string;
   fields: any[];
 }
 
-export default function FormRenderer({ fields }: Props) {
-  return (
-    <form className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
+export default function FormRenderer({ formId, fields }: Props) {
+  const [values, setValues] = useState({});
+  const updateValue = (key: string, value: any) => {
+    setValues((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+  const submitForm = async (e: React.FormEvent) => {
+    e.preventDefault();
 
+    try {
+      const res = await fetch(`/api/forms/${formId}/submit`, {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          responses: values,
+        }),
+      });
+
+      const result = await res.json();
+
+      if (result.success) {
+        alert("Form Submitted");
+      }
+    } catch {
+      alert("Submit Failed");
+    }
+  };
+  return (
+    <form
+      className="bg-white rounded-xl border border-gray-200 p-6 space-y-5"
+      onSubmit={submitForm}
+    >
       {fields.map((field, index) => {
         switch (field.type) {
-
           case "text":
           case "email":
           case "number":
@@ -19,12 +53,16 @@ export default function FormRenderer({ fields }: Props) {
               <div key={index} className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-gray-700">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
                 <input
                   type={field.type}
                   placeholder={field.placeholder}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition"
+                  required={field.required}
+                  onChange={(e) => updateValue(field.label, e.target.value)}
+                  className="w-full border rounded-lg p-2"
                 />
               </div>
             );
@@ -34,9 +72,12 @@ export default function FormRenderer({ fields }: Props) {
               <div key={index} className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-gray-700">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
                 <textarea
+                  onChange={(e) => updateValue(field.label, e.target.value)}
                   placeholder={field.placeholder}
                   rows={4}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition resize-none"
@@ -49,10 +90,13 @@ export default function FormRenderer({ fields }: Props) {
               <div key={index} className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-gray-700">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
                 <input
                   type="file"
+                  onChange={(e) => updateValue(field.label, e.target.files?.[0]?.name || "")}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
                 />
               </div>
@@ -63,9 +107,14 @@ export default function FormRenderer({ fields }: Props) {
               <div key={index} className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-gray-700">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
-                <select className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition bg-white">
+                <select
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-slate-400 transition bg-white"
+                  onChange={(e) => updateValue(field.label, e.target.value)}
+                >
                   <option value="">Select an option</option>
                   {field.options?.map((option: string, idx: number) => (
                     <option key={idx}>{option}</option>
@@ -79,11 +128,22 @@ export default function FormRenderer({ fields }: Props) {
               <div key={index} className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-gray-700">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
                 {field.options?.map((option: string, idx: number) => (
-                  <label key={idx} className="flex items-center gap-2.5 text-sm text-gray-600 cursor-pointer">
-                    <input type="radio" name={field.label} className="accent-slate-900" />
+                  <label
+                    key={idx}
+                    className="flex items-center gap-2.5 text-sm text-gray-600 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name={field.label}
+                      value={option}
+                      onChange={(e) => updateValue(field.label, e.target.value)}
+                      className="accent-slate-900"
+                    />
                     {option}
                   </label>
                 ))}
@@ -95,11 +155,30 @@ export default function FormRenderer({ fields }: Props) {
               <div key={index} className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-gray-700">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
                 </label>
                 {field.options?.map((option: string, idx: number) => (
-                  <label key={idx} className="flex items-center gap-2.5 text-sm text-gray-600 cursor-pointer">
-                    <input type="checkbox" className="accent-slate-900" />
+                  <label
+                    key={idx}
+                    className="flex items-center gap-2.5 text-sm text-gray-600 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      onChange={(e) => {
+                        const current = (values as any)[field.label] || [];
+
+                        if (e.target.checked) {
+                          updateValue(field.label, [...current, option]);
+                        } else {
+                          updateValue(
+                            field.label,
+                            current.filter((item: string) => item !== option),
+                          );
+                        }
+                      }}
+                    />
                     {option}
                   </label>
                 ))}
@@ -117,7 +196,6 @@ export default function FormRenderer({ fields }: Props) {
       >
         Submit
       </button>
-
     </form>
   );
 }

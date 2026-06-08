@@ -50,6 +50,11 @@ const menuItems = [
   name: "Workflow Builder",
   href: "/dashboard/workflows/builder",
   icon: GitBranch,
+},
+  {
+  name: "Form Builder",
+  href: "/dashboard/forms/builder",
+  icon: FileText,
 }
 ];
 

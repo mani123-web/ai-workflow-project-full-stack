@@ -26,7 +26,7 @@ export default async function PublicFormPage({
 
         <p className="text-slate-500 mb-6">{form.description}</p>
 
-        <FormRenderer fields={form.fields} />
+        <FormRenderer  formId={id} fields={form.fields} />
       </div>
     </div>
   );

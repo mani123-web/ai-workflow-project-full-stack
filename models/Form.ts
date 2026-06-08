@@ -39,8 +39,20 @@ const FormSchema = new Schema(
           type: [String],
           default: [],
         },
+        validation: {
+  minLength: {
+    type: Number,
+    default: 0,
+  },
+
+  maxLength: {
+    type: Number,
+    default: 0,
+  },
+},
       },
     ],
+    
 
 userId: { type: String, ref: "User" },
   },

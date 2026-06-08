@@ -20,7 +20,7 @@ export async function POST(
      await connectDB();
     const body =
       await request.json();
- const userId = session?.user?.id || "demo-user-id"
+ const userId = session?.user?.id 
     const form =
       await FormService.createForm(
         body,
@@ -57,7 +57,7 @@ export async function GET() {
     }
 
     await connectDB();
-const userId = session?.user?.id || "demo-user-id"
+const userId = session?.user?.id 
     const forms =
       await FormService.getForms(
         userId

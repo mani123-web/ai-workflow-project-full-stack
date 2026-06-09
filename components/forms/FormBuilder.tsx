@@ -154,13 +154,18 @@ export default function FormBuilder({ formId }: Props) {
     >
       {showPreview ? "← Edit" : "▶ Preview"}
     </button>
-    <button
-      onClick={saveForm}
-      disabled={!formName.trim() || fields.length === 0}
-      className="inline-flex items-center gap-2 h-9 px-5 text-sm font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-    >
-      Save
-    </button>
+ <button
+  onClick={saveForm}
+  disabled={!formName.trim() || fields.length === 0}
+  className={`inline-flex items-center gap-2 h-9 px-5 text-sm font-medium border rounded-lg transition-colors
+    ${
+      !formName.trim() || fields.length === 0
+        ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+        : "text-gray-700 border-gray-300 hover:bg-gray-50"
+    }`}
+>
+  Save
+</button>
   </div>
 </header>
 

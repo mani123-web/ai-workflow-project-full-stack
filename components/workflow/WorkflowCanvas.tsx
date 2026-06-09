@@ -217,16 +217,6 @@ return (
     {/* Header */}
     <div className="flex items-center justify-end p-2 bg-white border-b">
 
-      {/* Mobile Menu */}
-      {/*
-      <button
-        onClick={() => setShowPalette(true)}
-        className="md:hidden px-3 py-2 border rounded-lg"
-      >
-        ☰ Nodes
-      </button>
-      */}
-
       <button
         onClick={saveWorkflow}
         className="px-4 py-2 bg-slate-900 text-white rounded-lg"
@@ -237,13 +227,10 @@ return (
 
     {/* Main Layout */}
     <div className="flex flex-1 overflow-hidden">
-
-      {/* Desktop Palette */}
       <div className=" md:shrink-0 min-h-0">
         <NodePalette />
       </div>
 
-      {/* Canvas */}
       <div
         ref={reactFlowWrapper}
         className="flex-1 min-w-0"
@@ -273,8 +260,6 @@ return (
           <Background />
         </ReactFlow>
       </div>
-
-      {/* Desktop Config */}
       {selectedNode && (
    <aside className="hidden w-40 shrink-0 md:block relative">
 
@@ -295,81 +280,23 @@ return (
 </aside>
 )}
     </div>
-
-    {/* Mobile Node Drawer */}
-    {/*
-    
-    {showPalette && (
-      <div className="fixed inset-0 z-50 md:hidden">
-
-        <div
-          className="absolute inset-0 bg-black/50"
-          onClick={() =>
-            setShowPalette(false)
-          }
-        />
-
-        <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-xl overflow-auto">
-
-          <div className="flex justify-between items-center p-3 border-b">
-            <h2 className="font-semibold">
-              Workflow Nodes
-            </h2>
-
-            <button
-              onClick={() =>
-                setShowPalette(false)
-              }
-            >
-              ✕
-            </button>
-          </div>
-
-          <NodePalette />
-        </div>
-      </div>
-    )}
-*/}
     {/* Mobile Config Drawer */}
-    {showConfig &&
-      selectedNode && (
-        <div className="fixed inset-0 z-50 md:hidden">
+ <div className="md:hidden shrink-0 border-t bg-white max-h-52 overflow-y-auto relative">
+  {selectedNode && (
+    <button
+      onClick={() => setSelectedNode(null)}
+      className="absolute top-2 right-2 z-50 text-lg text-red-300 font-bold"
+    >
+      ✕
+    </button>
+  )}
+  <NodeConfigPanel
+    selectedNode={selectedNode}
+    updateNodeData={updateNodeData}
+  />
+</div>
 
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() =>
-              setShowConfig(false)
-            }
-          />
-
-          <div className="absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-hidden rounded-t-2xl bg-white shadow-xl">
-
-            <div className="flex justify-between items-center p-3 border-b">
-
-              <h2 className="font-semibold">
-                Node Configuration
-              </h2>
-
-              <button
-                onClick={() =>
-                  setShowConfig(false)
-                }
-              >
-                ✕
-              </button>
-            </div>
-
-            <NodeConfigPanel
-              selectedNode={
-                selectedNode
-              }
-              updateNodeData={
-                updateNodeData
-              }
-            />
-          </div>
-        </div>
-      )}
+   
   </div>
 );
 

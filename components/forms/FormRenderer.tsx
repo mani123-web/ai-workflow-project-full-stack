@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 interface Props {
-  formId: string;
+  formId?: string;
   fields: any[];
 }
 

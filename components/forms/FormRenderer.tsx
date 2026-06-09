@@ -6,38 +6,71 @@ interface Props {
 }
 
 export default function FormRenderer({ formId, fields }: Props) {
-  const [values, setValues] = useState({});
+  const [values, setValues] = useState<Record<string, any>>({});
   const updateValue = (key: string, value: any) => {
     setValues((prev) => ({
       ...prev,
       [key]: value,
     }));
   };
-  const submitForm = async (e: React.FormEvent) => {
-    e.preventDefault();
+ const submitForm = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    try {
-      const res = await fetch(`/api/forms/${formId}/submit`, {
-        method: "POST",
+  // 🔴 1. Check: at least one field filled
+  const hasAnyValue = Object.values(values).some((val: any) => {
+    if (Array.isArray(val)) return val.length > 0;
+    return val !== undefined && val !== null && val !== "";
+  });
 
-        headers: {
-          "Content-Type": "application/json",
-        },
+  if (!hasAnyValue) {
+    alert("Please fill at least one field before submitting");
+    return;
+  }
 
-        body: JSON.stringify({
-          responses: values,
-        }),
-      });
+  // 🔴 2. Required (*) validation only
+  for (const field of fields) {
+    if (!field.required) continue;
 
-      const result = await res.json();
+    const value = values[field.label];
 
-      if (result.success) {
-        alert("Form Submitted");
+    if (field.type === "checkbox") {
+      if (!value || value.length === 0) {
+        alert(`${field.label} is required`);
+        return;
       }
-    } catch {
-      alert("Submit Failed");
+    } else {
+      if (value === undefined || value === null || value === "") {
+        alert(`${field.label} is required`);
+        return;
+      }
     }
-  };
+  }
+
+  // 🔴 3. Submit API
+  try {
+    const res = await fetch(`/api/forms/${formId}/submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        responses: values,
+      }),
+    });
+
+    const result = await res.json().catch(() => null);
+
+    if (res.ok && result?.success) {
+      alert("Form Submitted Successfully");
+      return;
+    }
+
+    alert("Submit Failed");
+  } catch (error) {
+    console.error(error);
+    alert("Submit Failed");
+  }
+};
   return (
     <form
       className="bg-white rounded-xl border border-gray-200 p-6 space-y-5"

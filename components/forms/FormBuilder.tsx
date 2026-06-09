@@ -3,12 +3,15 @@
 import { useState ,useEffect} from "react";
 import DynamicField from "./DynamicField";
 import FormPreview from "./FormPreview";
+import FieldProperties from "./DynamicField";
 interface Props {
   formId?: string;
 }
 export default function FormBuilder({
   formId,
 }: Props) {
+  const [selectedField, setSelectedField] =
+  useState<number | null>(null);
   const [showPalette, setShowPalette] = useState(false);
   const [formName, setFormName] = useState("");
 
@@ -26,7 +29,22 @@ export default function FormBuilder({
 }[]>([]);
   //for preview
   const [showPreview, setShowPreview] = useState(false);
-
+const emptyField = (type: string) => ({
+  type,
+  label: "",
+  placeholder: "",
+  required: false,
+  options: [],
+  validation: {
+    minLength: 0,
+    maxLength: 0,
+  },
+});
+useEffect(() => {
+  if (selectedField !== null && !fields[selectedField]) {
+    setSelectedField(null);
+  }
+}, [fields, selectedField]);
   const addField = () => {
     setFields((prev) => [
       ...prev,
@@ -47,19 +65,32 @@ export default function FormBuilder({
   const deleteField = (index: number) => {
     setFields((prev) => prev.filter((_, i) => i !== index));
   };
+const updateField = (index: number, key: string, value: any) => {
+  setFields((prev) =>
+    prev.map((field, i) => {
+      if (i !== index) return field;
 
-  const updateField = (index: number, key: string, value: any) => {
-    setFields((prev) =>
-      prev.map((field, i) =>
-        i === index
-          ? {
-              ...field,
-              [key]: value,
-            }
-          : field,
-      ),
-    );
-  };
+      // SPECIAL HANDLING FOR VALIDATION
+      if (key.startsWith("validation.")) {
+        const validationKey = key.split(".")[1];
+
+        return {
+          ...field,
+          validation: {
+            ...field.validation,
+            [validationKey]: value,
+          },
+        };
+      }
+
+      return {
+        ...field,
+        [key]: value,
+      };
+    })
+  );
+};
+
   //save form 
 const saveForm =
 async () => {
@@ -230,16 +261,14 @@ return (
         ].map((item) => (
           <button
             key={item.type}
-            onClick={() =>
-              setFields((prev) => [...prev, {
-                type: item.type,
-                label: "",
-                placeholder: "",
-                required: false,
-                options: [],
-                validation: { minLength: 0, maxLength: 0 },
-              }])
-            }
+          onClick={() => {
+  const newIndex = fields.length;
+
+  setFields((prev) => [...prev, emptyField(item.type)]);
+
+  setSelectedField(newIndex);
+}
+}
             className="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 text-left w-full transition-colors"
           >
             <span>{item.icon}</span>
@@ -247,6 +276,7 @@ return (
           </button>
         ))}
       </div>
+      
 
       {/* Canvas */}
       <div className="flex-1 overflow-y-auto p-4 md:p-6">
@@ -290,12 +320,13 @@ return (
                   {index + 1}
                 </div>
                 <div className="flex-1">
-                  <DynamicField
-                    index={index}
-                    field={field}
-                    onChange={updateField}
-                    onDelete={deleteField}
-                  />
+                  <p className="text-xs text-gray-400 mb-1 uppercase">
+    {field.type} Field
+  </p>
+      <FieldProperties 
+  field={field}
+  disabled={true}
+/>
                 </div>
               </div>
             ))}
@@ -303,6 +334,23 @@ return (
           </div>
         )}
       </div>
+
+{selectedField !== null && fields[selectedField] && (
+  <div className="hidden md:block w-80 bg-white border-l border-gray-200 overflow-y-auto p-4">
+    
+    <p className="text-xs text-gray-400 mb-2 uppercase">
+      {fields[selectedField].type} Field
+    </p>
+
+    <FieldProperties
+      field={fields[selectedField]}
+      onChange={(key, value) =>
+        updateField(selectedField, key, value)
+      }
+    />
+
+  </div>
+)}
     </div>
 
     {/* Mobile Field Types Drawer */}
@@ -330,17 +378,14 @@ return (
           ].map((item) => (
             <button
               key={item.type}
-              onClick={() => {
-                setFields((prev) => [...prev, {
-                  type: item.type,
-                  label: "",
-                  placeholder: "",
-                  required: false,
-                  options: [],
-                  validation: { minLength: 0, maxLength: 0 },
-                }]);
-                setShowPalette(false);
-              }}
+            onClick={() => {
+  const newIndex = fields.length;
+
+  setFields((prev) => [...prev, emptyField(item.type)]);
+
+  setSelectedField(newIndex);
+  setShowPalette(false);
+}}
               className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 w-full text-left"
             >
               <span>{item.icon}</span>
@@ -352,5 +397,6 @@ return (
     )}
 
   </div>
+  
 );
 }

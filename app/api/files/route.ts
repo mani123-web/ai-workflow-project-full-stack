@@ -194,7 +194,7 @@ if (file.size > MAX_SIZE) {
       }
     );
   }  catch (error) {
-    console.error("Upload error:", error); // ⬅️ yeh add karo
+    console.error("Upload error:", error); 
     return NextResponse.json(
       {
         success: false,

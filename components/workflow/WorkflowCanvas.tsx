@@ -173,10 +173,11 @@ const loadWorkflow = useCallback(
           "Workflow Saved"
         );
       }
-    } catch {
+    } catch(err:any) {
       alert(
         "Save Failed"
       );
+      alert(err.message);
     }
   };
 const updateNodeData = (

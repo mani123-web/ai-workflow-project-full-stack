@@ -1,112 +1,92 @@
 "use client";
 
-import ValidationBuilder from "./ValidationBuilder";
 interface Props {
-  index: number;
-  field: {
-    type: string;
-    label: string;
-    placeholder: string;
-    required: boolean;
-    options?: string[];
-  };
-  onChange: (index: number, key: string, value: any) => void;
-  onDelete: (index: number) => void;
+  field: any;
+  disabled?: boolean;
+  onChange?: (key: string, value: any) => void;
 }
-export default function DynamicField({
-  index,
+
+export default function FieldProperties({
   field,
+  disabled = false,
   onChange,
-  onDelete,
 }: Props) {
   return (
-    <div className="border rounded-xl p-4 bg-white space-y-3">
+    <div className="space-y-3">
+      {/* LABEL */}
       <input
         type="text"
         value={field.label}
-        placeholder="Field Label"
-        onChange={(e) => onChange(index, "label", e.target.value)}
+        placeholder="Label"
+        disabled={disabled}
+        onChange={(e) => onChange?.("label", e.target.value)}
         className="w-full border rounded-lg p-2"
       />
 
-      <select
-        value={field.type}
-        onChange={(e) => onChange(index, "type", e.target.value)}
-        className="w-full border rounded-lg p-2"
-      >
-        <option value="text">Text</option>
-
-        <option value="number">Number</option>
-
-        <option value="email">Email</option>
-
-        <option value="date">Date</option>
-
-        <option value="select">Select</option>
-
-        <option value="checkbox">Checkbox</option>
-
-        <option value="radio">Radio</option>
-
-        <option value="textarea">Textarea</option>
-
-        <option value="file">File Upload</option>
-      </select>
-
+      {/* PLACEHOLDER */}
       <input
         type="text"
         value={field.placeholder}
         placeholder="Placeholder"
-        onChange={(e) => onChange(index, "placeholder", e.target.value)}
+        disabled={disabled}
+        onChange={(e) => onChange?.("placeholder", e.target.value)}
         className="w-full border rounded-lg p-2"
       />
 
+      {/* REQUIRED */}
       <label className="flex items-center gap-2">
         <input
           type="checkbox"
           checked={field.required}
-          onChange={(e) => onChange(index, "required", e.target.checked)}
+          disabled={disabled}
+          onChange={(e) => onChange?.("required", e.target.checked)}
         />
         Required
       </label>
-      <ValidationBuilder
-  field={field}
-  index={index}
-  onChange={onChange}
-/>
-      {(
-  field.type === "select" ||
-  field.type === "radio" ||
-  field.type === "checkbox"
-) && (
-  <input
-    type="text"
-    placeholder="Options (comma separated)"
-    value={
-      field.options?.join(", ") ||
-      ""
-    }
-    onChange={(e) =>
-      onChange(
-        index,
-        "options",
-        e.target.value
-          .split(",")
-          .map((v) =>
-            v.trim()
-          )
-      )
-    }
-    className="w-full border rounded-lg p-2"
-  />
-)}
 
-      <button
-        onClick={() => onDelete(index)}
-        className="px-3 py-2 bg-red-500 text-white rounded-lg"
-      >
-        Remove Field
-      </button>
+      {/* OPTIONS */}
+      {(field.type === "select" ||
+        field.type === "radio" ||
+        field.type === "checkbox") && (
+        <input
+          type="text"
+          value={field.options?.join(", ") || ""}
+          placeholder="option1, option2"
+          disabled={disabled}
+          onChange={(e) =>
+            onChange?.(
+              "options",
+              e.target.value.split(",").map((v) => v.trim())
+            )
+          }
+          className="w-full border rounded-lg p-2"
+        />
+      )}
+
+      {/* VALIDATION */}
+      <div className="flex gap-2">
+        <input
+          type="number"
+          value={field.validation.minLength}
+          disabled={disabled}
+          placeholder="Min"
+          onChange={(e) =>
+            onChange?.("validation.minLength", Number(e.target.value))
+          }
+          className="w-full border rounded-lg p-2"
+        />
+
+        <input
+          type="number"
+          value={field.validation.maxLength}
+          disabled={disabled}
+          placeholder="Max"
+          onChange={(e) =>
+            onChange?.("validation.maxLength", Number(e.target.value))
+          }
+          className="w-full border rounded-lg p-2"
+        />
+      </div>
     </div>
   );
 }

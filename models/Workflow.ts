@@ -24,7 +24,7 @@ const WorkflowSchema = new Schema(
       default: "",
     },
 
-    userId: { type: Schema.Types.ObjectId, ref: "User" },
+    userId: { type: String, ref: "User" },
   },
   { timestamps: true },
 );

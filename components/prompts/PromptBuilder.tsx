@@ -1,16 +1,25 @@
 "use client";
+import { useRouter } from "next/navigation";
 
-import { useState } from "react";
-
-export default function PromptBuilder() {
+import { useState, useEffect } from "react";
+interface Props {
+  promptId?: string;
+  onSaved?: () => void;
+}
+export default function PromptBuilder({ promptId, onSaved }: Props) {
+   const router = useRouter();
   const [name, setName] = useState("");
 
   const [content, setContent] = useState("");
 
   const savePrompt = async () => {
     try {
-      const res = await fetch("/api/prompts", {
-        method: "POST",
+      const url = promptId ? `/api/prompts/${promptId}` : "/api/prompts";
+
+      const method = promptId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
 
         headers: {
           "Content-Type": "application/json",
@@ -25,22 +34,40 @@ export default function PromptBuilder() {
       const result = await res.json();
 
       if (result.success) {
-        alert("Prompt Saved");
+        alert(promptId ? "Prompt Updated" : "Prompt Saved");
 
         setName("");
         setContent("");
+
+        onSaved?.();
       }
+       if (promptId) {
+          router.push("/dashboard/prompts"); // update ke baad redirect
+        }
     } catch {
       alert("Save Failed");
     }
   };
+  //prompt edit /update function
+  const loadPrompt = async (id: string) => {
+    const res = await fetch(`/api/prompts/${id}`);
 
+    const result = await res.json();
+
+    if (result.success) {
+      setName(result.data.name);
+
+      setContent(result.data.content);
+    }
+  };
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 p-6">
+    <div className="bg-white p-6">
       <div className="max-w-4xl mx-auto">
         <div className="bg-white/80 backdrop-blur-sm border border-slate-200 rounded-3xl shadow-xl overflow-hidden">
           <div className="border-b border-slate-200 bg-linear-to-r from-slate-900 to-slate-700 px-8 py-6">
-            <h1 className="text-3xl p-2 font-bold text-black">Prompt Builder</h1>
+            <h1 className="text-3xl p-2 font-bold text-black">
+              Prompt Builder
+            </h1>
           </div>
 
           <div className="p-8 space-y-6">

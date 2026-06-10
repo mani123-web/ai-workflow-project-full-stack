@@ -7,70 +7,97 @@ interface Props {
 
 export default function FormRenderer({ formId, fields }: Props) {
   const [values, setValues] = useState<Record<string, any>>({});
+  //uploading file state
+  const [uploading, setUploading] = useState(false);
   const updateValue = (key: string, value: any) => {
     setValues((prev) => ({
       ...prev,
       [key]: value,
     }));
   };
- const submitForm = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const submitForm = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  // 🔴 1. Check: at least one field filled
-  const hasAnyValue = Object.values(values).some((val: any) => {
-    if (Array.isArray(val)) return val.length > 0;
-    return val !== undefined && val !== null && val !== "";
-  });
-
-  if (!hasAnyValue) {
-    alert("Please fill at least one field before submitting");
-    return;
-  }
-
-  // 🔴 2. Required (*) validation only
-  for (const field of fields) {
-    if (!field.required) continue;
-
-    const value = values[field.label];
-
-    if (field.type === "checkbox") {
-      if (!value || value.length === 0) {
-        alert(`${field.label} is required`);
-        return;
-      }
-    } else {
-      if (value === undefined || value === null || value === "") {
-        alert(`${field.label} is required`);
-        return;
-      }
-    }
-  }
-
-  // 🔴 3. Submit API
-  try {
-    const res = await fetch(`/api/forms/${formId}/submit`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        responses: values,
-      }),
+    // 🔴 1. Check: at least one field filled
+    const hasAnyValue = Object.values(values).some((val: any) => {
+      if (Array.isArray(val)) return val.length > 0;
+      return val !== undefined && val !== null && val !== "";
     });
 
-    const result = await res.json().catch(() => null);
-
-    if (res.ok && result?.success) {
-      alert("Form Submitted Successfully");
+    if (!hasAnyValue) {
+      alert("Please fill at least one field before submitting");
       return;
     }
 
-    alert("Submit Failed");
-  } catch (error) {
-    console.error(error);
-    alert("Submit Failed");
-  }
-};
+    // 🔴 2. Required (*) validation only
+    for (const field of fields) {
+      if (!field.required) continue;
+
+      const value = values[field.label];
+
+      if (field.type === "checkbox") {
+        if (!value || value.length === 0) {
+          alert(`${field.label} is required`);
+          return;
+        }
+      } else {
+        if (value === undefined || value === null || value === "") {
+          alert(`${field.label} is required`);
+          return;
+        }
+      }
+    }
+
+    // 🔴 3. Submit API
+    try {
+      const res = await fetch(`/api/forms/${formId}/submit`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          responses: values,
+        }),
+      });
+
+      const result = await res.json().catch(() => null);
+
+      if (res.ok && result?.success) {
+        alert("Form Submitted Successfully");
+        return;
+      }
+
+      alert("Submit Failed");
+    } catch (error) {
+      console.error(error);
+      alert("Submit Failed");
+    }
+  };
+  //upload file
+  const uploadFile = async (file: File) => {
+    try {
+      setUploading(true);
+
+      const formData = new FormData();
+
+      formData.append("file", file);
+
+      const res = await fetch("/api/files", {
+        method: "POST",
+        body: formData,
+      });
+
+      const result = await res.json();
+
+      if (!result.success) {
+        throw new Error(result.message);
+      }
+
+      return result.data.cloudinaryUrl;
+    } finally {
+      setUploading(false);
+    }
+  };
   return (
     <form
       className="bg-white rounded-xl border border-gray-200 p-6 space-y-5"
@@ -129,9 +156,21 @@ export default function FormRenderer({ formId, fields }: Props) {
                 </label>
                 <input
                   type="file"
-                  onChange={(e) => updateValue(field.label, e.target.files?.[0]?.name || "")}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+
+                    if (!file) return;
+
+                    const url = await uploadFile(file);
+
+                    updateValue(field.label, url);
+                  }}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
                 />
+
+                {uploading && (
+                  <p className="text-sm text-gray-500">Uploading...</p>
+                )}
               </div>
             );
 

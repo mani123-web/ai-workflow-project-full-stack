@@ -1,19 +1,48 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, {
+  Schema,
+} from "mongoose";
 
-const PromptTemplateSchema = new Schema(
-  {
-    name: String,
+const PromptTemplateSchema =
+  new Schema(
+    {
+      name: {
+        type: String,
+        required: true,
+      },
 
-    content: String,
+      content: {
+        type: String,
+        required: true,
+      },
 
-    variables: [String], // ["{{name}}", "{{skills}}"]
+      variables: {
+        type: [String],
+        default: [],
+      },
 
-    version: { type: Number, default: 1 },
+      version: {
+        type: Number,
+        default: 1,
+      },
 
-    userId: { type: Schema.Types.ObjectId, ref: "User" },
-  },
-  { timestamps: true }
-);
+      isActive: {
+        type: Boolean,
+        default: true,
+      },
 
-export default mongoose.models.PromptTemplate ||
-  mongoose.model("PromptTemplate", PromptTemplateSchema);
+      userId: {
+        type: String,
+        ref: "User",
+      },
+    },
+    {
+      timestamps: true,
+    }
+  );
+
+export default mongoose.models
+  .PromptTemplate ||
+  mongoose.model(
+    "PromptTemplate",
+    PromptTemplateSchema
+  );

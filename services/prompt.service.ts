@@ -1,0 +1,71 @@
+import { PromptRepository } from "@/repositories/prompt.repository";
+
+export class PromptService {
+  private promptRepository =
+    new PromptRepository();
+
+  async createPrompt(
+    data: any
+  ) {
+    return await this.promptRepository.create(
+      data
+    );
+  }
+
+  async getPromptById(
+    id: string
+  ) {
+    return await this.promptRepository.findById(
+      id
+    );
+  }
+
+  async getUserPrompts(
+    userId: string
+  ) {
+    return await this.promptRepository.findByUserId(
+      userId
+    );
+  }
+
+  async updatePrompt(
+    id: string,
+    data: any
+  ) {
+    return await this.promptRepository.update(
+      id,
+      data
+    );
+  }
+
+  async deletePrompt(
+    id: string
+  ) {
+    return await this.promptRepository.delete(
+      id
+    );
+  }
+
+  extractVariables(
+    content: string
+  ) {
+    const matches =
+      content.match(
+        /{{(.*?)}}/g
+      ) || [];
+
+    return matches.map(
+      (variable) =>
+        variable
+          .replace(
+            "{{",
+            ""
+          )
+          .replace(
+            "}}",
+            ""
+          )
+          .trim()
+    );
+  }
+}

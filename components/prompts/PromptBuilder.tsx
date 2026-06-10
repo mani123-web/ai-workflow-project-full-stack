@@ -1,13 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
-
+import PromptTester from "./PromptTester";
 import { useState, useEffect } from "react";
 interface Props {
   promptId?: string;
   onSaved?: () => void;
 }
 export default function PromptBuilder({ promptId, onSaved }: Props) {
-   const router = useRouter();
+  const router = useRouter();
+  const [variables, setVariables] = useState<string[]>([]);
   const [name, setName] = useState("");
 
   const [content, setContent] = useState("");
@@ -41,9 +42,9 @@ export default function PromptBuilder({ promptId, onSaved }: Props) {
 
         onSaved?.();
       }
-       if (promptId) {
-          router.push("/dashboard/prompts"); // update ke baad redirect
-        }
+      if (promptId) {
+        router.push("/dashboard/prompts"); // update ke baad redirect
+      }
     } catch {
       alert("Save Failed");
     }
@@ -58,7 +59,22 @@ export default function PromptBuilder({ promptId, onSaved }: Props) {
       setName(result.data.name);
 
       setContent(result.data.content);
+      setVariables(
+  result.data.variables ||
+    []
+);
     }
+  };
+
+  //extract variable
+  const extractVariables = (value: string) => {
+    const matches = value.match(/{{(.*?)}}/g) || [];
+
+    const extracted = matches.map((variable) =>
+      variable.replace("{{", "").replace("}}", "").trim(),
+    );
+
+    setVariables(extracted);
   };
   return (
     <div className="bg-white p-6">
@@ -106,7 +122,11 @@ Skills:
 Experience:
 {{experience}}
 `}
-                onChange={(e) => setContent(e.target.value)}
+                onChange={(e) => {
+                  setContent(e.target.value);
+
+                  extractVariables(e.target.value);
+                }}
                 className="w-full rounded-xl border border-slate-300 p-4 font-mono text-sm outline-none transition-all duration-200 focus:border-slate-900 focus:ring-4 focus:ring-slate-200 resize-none"
               />
 
@@ -122,7 +142,39 @@ Experience:
                 etc.
               </p>
             </div>
+<div className="border rounded-xl p-4 bg-slate-50">
 
+  <h3 className="font-medium mb-3">
+    Detected Variables
+  </h3>
+
+  <div className="flex flex-wrap gap-2">
+
+    {variables.length === 0 ? (
+      <span className="text-sm text-slate-400">
+        No Variables
+      </span>
+    ) : (
+      variables.map(
+        (variable) => (
+          <span
+            key={variable}
+            className="px-3 py-1 bg-slate-900 text-white rounded-full text-sm"
+          >
+            {variable}
+          </span>
+        )
+      )
+    )}
+
+  </div>
+
+</div>
+
+<PromptTester
+  content={content}
+  variables={variables}
+/>
             <div className="flex justify-end pt-2">
               <button
                 onClick={savePrompt}

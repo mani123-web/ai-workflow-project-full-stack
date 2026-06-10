@@ -68,4 +68,32 @@ export class PromptService {
           .trim()
     );
   }
+
+
+  //variable enjection engine
+
+  injectVariables(
+  content: string,
+  values: Record<
+    string,
+    string
+  >
+) {
+  let result =
+    content;
+
+  Object.entries(
+    values
+  ).forEach(
+    ([key, value]) => {
+      result =
+        result.replaceAll(
+          `{{${key}}}`,
+          value
+        );
+    }
+  );
+
+  return result;
+}
 }

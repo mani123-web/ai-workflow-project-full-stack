@@ -272,9 +272,10 @@ export default function FormBuilder({ formId }: Props) {
                         </button>
                       </div>
                     </div>
-                    <div className="px-6 pb-4" onClick={(e) => e.stopPropagation()}>
+                   {/*  <div className="px-6 pb-4" onClick={(e) => e.stopPropagation()}>
                       <FieldProperties field={field} disabled={true} />
                     </div>
+                    */}
                   </div>
                 ))}
               </div>

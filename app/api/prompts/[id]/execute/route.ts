@@ -3,11 +3,9 @@ import { connectDB } from "@/lib/mongodb";
 import { PromptService } from "@/services/prompt.service";
 import { GroqService } from "@/services/ai/groq.service";
 import { PromptHistoryService } from "@/services/prompt-history.service";
-const promptService =
-  new PromptService();
+const promptService = new PromptService();
 
-const groqService =
-  new GroqService();
+const groqService = new GroqService();
 const promptHistoryService = new PromptHistoryService();
 export async function POST(
   request: NextRequest,
@@ -17,90 +15,68 @@ export async function POST(
     params: Promise<{
       id: string;
     }>;
-  }
+  },
 ) {
   try {
     await connectDB();
 
-    const { id } =
-      await params;
+    const { id } = await params;
 
-    const body =
-      await request.json();
+    const body = await request.json();
 
-    const prompt =
-      await promptService.getPromptById(
-        id
-      );
+    const prompt = await promptService.getPromptById(id);
 
     if (!prompt) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Prompt not found",
+          message: "Prompt not found",
         },
         {
           status: 404,
-        }
+        },
       );
     }
 
-    const finalPrompt =
-      promptService.injectVariables(
-        prompt.content,
-        body.variables
-      );
-
-    const aiResponse =
-      await groqService.generateResponse(
-        finalPrompt
-      );
-await promptHistoryService.createHistory(
-  {
-    promptId:
-      prompt._id.toString(),
-
-    promptName:
-      prompt.name,
-
-    variables:
+    const finalPrompt = promptService.injectVariables(
+      prompt.content,
       body.variables,
+    );
 
-    finalPrompt,
+    const aiResponse = await groqService.generateResponse(finalPrompt);
+    await promptHistoryService.createHistory({
+      promptId: prompt._id.toString(),
 
-    response:
-      aiResponse,
+      promptName: prompt.name,
 
-    userId:
-      prompt.userId,
-  }
-);
+      variables: body.variables,
+
+      finalPrompt,
+
+      response: aiResponse,
+
+      userId: prompt.userId,
+      status: "success",
+      retryCount: 0,
+    });
     return NextResponse.json({
       success: true,
 
-      prompt:
-        finalPrompt,
+      prompt: finalPrompt,
 
-      response:
-        aiResponse,
+      response: aiResponse,
     });
-  } catch (
-    error
-  ) {
-    console.error(
-      error
-    );
+  } catch (error) {
+    console.error(error);
 
     return NextResponse.json(
       {
         success: false,
-        message:
-          "Execution failed",
+        message: "Execution failed",
       },
       {
         status: 500,
-      }
+      },
     );
   }
 }

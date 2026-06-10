@@ -19,4 +19,11 @@ export class PromptHistoryRepository {
       createdAt: -1,
     });
   }
+  async findById(
+  id: string
+) {
+  return await PromptHistory.findById(
+    id
+  );
+}
 }

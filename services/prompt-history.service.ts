@@ -21,4 +21,11 @@ export class PromptHistoryService {
       userId
     );
   }
+  async getHistoryById(
+  id: string
+) {
+  return await this.repository.findById(
+    id
+  );
+}
 }

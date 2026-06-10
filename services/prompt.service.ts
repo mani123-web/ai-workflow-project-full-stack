@@ -29,14 +29,24 @@ export class PromptService {
   }
 
   async updatePrompt(
-    id: string,
-    data: any
-  ) {
-    return await this.promptRepository.update(
-      id,
-      data
+  id: string,
+  data: any
+) {
+  const existing =
+    await this.promptRepository.findById(
+      id
     );
-  }
+
+  return await this.promptRepository.update(
+    id,
+    {
+      ...data,
+
+      version:
+        (existing?.version || 1) + 1,
+    }
+  );
+}
 
   async deletePrompt(
     id: string

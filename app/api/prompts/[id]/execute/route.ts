@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
-
 import { PromptService } from "@/services/prompt.service";
 import { GroqService } from "@/services/ai/groq.service";
-
+import { PromptHistoryService } from "@/services/prompt-history.service";
 const promptService =
   new PromptService();
 
 const groqService =
   new GroqService();
-
+const promptHistoryService = new PromptHistoryService();
 export async function POST(
   request: NextRequest,
   {
@@ -57,7 +56,26 @@ export async function POST(
       await groqService.generateResponse(
         finalPrompt
       );
+await promptHistoryService.createHistory(
+  {
+    promptId:
+      prompt._id.toString(),
 
+    promptName:
+      prompt.name,
+
+    variables:
+      body.variables,
+
+    finalPrompt,
+
+    response:
+      aiResponse,
+
+    userId:
+      prompt.userId,
+  }
+);
     return NextResponse.json({
       success: true,
 

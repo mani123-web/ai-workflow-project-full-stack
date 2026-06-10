@@ -76,6 +76,11 @@ export default function PromptBuilder({ promptId, onSaved }: Props) {
 
     setVariables(extracted);
   };
+  useEffect(() => {
+  if (promptId) {
+    loadPrompt(promptId);
+  }
+}, [promptId]);
   return (
     <div className="bg-white p-6">
       <div className="max-w-4xl mx-auto">

@@ -21,4 +21,11 @@ static async getByFormId(
     createdAt: -1,
   });
 }
+static async getById(
+  id: string
+) {
+  return FormResponse.findById(
+    id
+  );
+}
 }

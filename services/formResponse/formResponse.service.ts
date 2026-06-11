@@ -17,4 +17,11 @@ static async getResponses(
     formId
   );
 }
+static async getResponseById(
+  id: string
+) {
+  return FormResponseRepository.getById(
+    id
+  );
+}
 }

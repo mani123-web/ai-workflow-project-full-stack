@@ -54,4 +54,24 @@ export class PdfService {
     data
   );
 }
+async generateFormPdf(
+  responses: Record<
+    string,
+    any
+  >
+) {
+  let content = "";
+
+  Object.entries(
+    responses
+  ).forEach(
+    ([key, value]) => {
+      content += `${key}: ${value}\n\n`;
+    }
+  );
+
+  return await this.generatePdf(
+    content
+  );
+}
 }

@@ -160,4 +160,19 @@ async generateFormPdf(
     content
   );
 }
+//generate workflow pdf
+async generateWorkflowPdf(
+  workflowResult: any
+) {
+  const content =
+    JSON.stringify(
+      workflowResult,
+      null,
+      2
+    );
+
+  return await this.generatePdf(
+    content
+  );
+}
 }

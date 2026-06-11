@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 interface Props {
   refreshKey: number;
@@ -7,7 +8,7 @@ interface Props {
 export default function PromptList({refreshKey}:Props) {
   const [prompts, setPrompts] =
     useState<any[]>([]);
-
+const router = useRouter();
   const loadPrompts =
     async () => {
       const res =
@@ -111,6 +112,16 @@ useEffect(() => {
               >
                 Delete
               </button>
+              <button
+  onClick={() =>
+    router.push(
+      `/dashboard/prompts/execute/${prompt._id}`
+    )
+  }
+  className="px-3 py-2 rounded-lg border"
+>
+  Execute
+</button>
 
             </div>
           </div>

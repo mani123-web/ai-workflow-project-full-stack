@@ -3,7 +3,10 @@ import mongoose, { Schema } from "mongoose";
 const WorkflowExecutionSchema = new Schema(
   {
     workflowId: { type: Schema.Types.ObjectId, ref: "Workflow" },
-    userId: { type: Schema.Types.ObjectId, ref: "User" },
+   userId: {
+  type: String,
+  ref: "User",
+},
 
     status: {
       type: String,

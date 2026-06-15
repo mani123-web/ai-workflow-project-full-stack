@@ -26,9 +26,7 @@ export class WorkflowExecutionRepository {
     return await WorkflowExecution.findByIdAndUpdate(
       id,
       data,
-      {
-        new: true,
-      }
+     { returnDocument: 'after' }
     );
   }
 
@@ -43,4 +41,23 @@ export class WorkflowExecutionRepository {
       createdAt: -1,
     });
   }
+  //workflow execution logs
+  async addLog(
+  id: string,
+  message: string
+) {
+  return await WorkflowExecution.findByIdAndUpdate(
+    id,
+    {
+      $push: {
+        logs: {
+          message,
+          timestamp:
+            new Date(),
+        },
+      },
+    },
+  { returnDocument: 'after' }
+  );
+}
 }

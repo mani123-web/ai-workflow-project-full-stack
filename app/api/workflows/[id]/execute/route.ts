@@ -63,7 +63,15 @@ export async function POST(
 
       status: "running",
     });
-
+    //execution log
+    await executionService.addLog(
+      execution._id.toString(),
+      "Workflow execution started",
+    );
+    await executionService.addLog(
+      execution._id.toString(),
+      "Executing workflow engine",
+    );
     const result = await workflowEngine.execute(workflow);
 
     const updatedExecution = await executionService.updateExecution(
@@ -76,12 +84,22 @@ export async function POST(
         completedAt: new Date(),
       },
     );
+    //after success logs
+    await executionService.addLog(
+      execution._id.toString(),
+      "Workflow execution completed successfully",
+    );
+    const finalExecution =
+  await executionService.getExecutionById(
+    execution._id.toString()
+  );
 
     return NextResponse.json({
       success: true,
-      data: updatedExecution,
+      data: finalExecution,
     });
   } catch (error: any) {
+    console.error(error);
     return NextResponse.json(
       {
         success: false,

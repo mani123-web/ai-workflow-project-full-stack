@@ -40,4 +40,14 @@ export class WorkflowExecutionService {
       workflowId
     );
   }
+  //workflow execution logs
+  async addLog(
+  executionId: string,
+  message: string
+) {
+  return await this.repository.addLog(
+    executionId,
+    message
+  );
+}
 }

@@ -6,30 +6,14 @@ export async function handleFileUploadNode(
 ): Promise<void> {
   const allowedTypes = node.data?.allowedTypes || "any";
   const maxSize = node.data?.maxSize || "unlimited";
-  const required = node.data?.required !== "false";
 
-  ctx.addLog(
-    `FileUpload node: allowedTypes=${allowedTypes}, maxSize=${maxSize}MB, required=${required}`
-  );
+  const fileContent = ctx.getVariable("uploadedFileContent");
 
-  // Check if a file was already uploaded and stored in context from a previous step
-  const existingFile = ctx.getVariable("uploadedFileUrl");
-  if (existingFile) {
-    ctx.addLog(`FileUpload: using existing file → ${existingFile}`);
-    ctx.setVariable("fileUploadConfigured", true);
-    return;
+  if (!fileContent) {
+    throw new Error("FileUpload node: no file was uploaded. Please upload a file before running the workflow.");
   }
 
-  if (required) {
-    ctx.addLog(
-      "FileUpload: no file in context — marking as skipped (file upload nodes require a file to be uploaded via the form/UI trigger)"
-    );
-  }
-
-  ctx.setVariable("fileUploadConfig", {
-    allowedTypes,
-    maxSize,
-    required,
-  });
+  ctx.addLog(`FileUpload node: file received (${String(fileContent).length} chars), allowedTypes=${allowedTypes}, maxSize=${maxSize}MB`);
+  ctx.setVariable("fileContent", fileContent);
   ctx.setVariable("fileUploadConfigured", true);
 }

@@ -3,6 +3,55 @@
 import { useEffect, useState, useCallback } from "react";
 import { useExecution, Execution } from "@/hooks/useExecution";
 
+function renderMarkdown(text: string) {
+  const parseInline = (line: string, key: number) => {
+    const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+    return <span key={key}>{parts.map((p, i) => {
+      if (p.startsWith("**") && p.endsWith("**")) return <strong key={i}>{p.slice(2, -2)}</strong>;
+      if (p.startsWith("*") && p.endsWith("*")) return <em key={i}>{p.slice(1, -1)}</em>;
+      if (p.startsWith("`") && p.endsWith("`")) return <code key={i} className="bg-gray-100 px-1 rounded text-xs font-mono">{p.slice(1, -1)}</code>;
+      return p;
+    })}</span>;
+  };
+
+  const lines = text.split("\n");
+  const result: React.ReactNode[] = [];
+  let listItems: React.ReactNode[] = [];
+  let listType: "ul" | "ol" | null = null;
+  let uid = 0;
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    if (listType === "ol") {
+      result.push(<ol key={`list-${uid++}`} className="list-decimal pl-5 space-y-0.5 my-1">{listItems}</ol>);
+    } else {
+      result.push(<ul key={`list-${uid++}`} className="list-disc pl-5 space-y-0.5 my-1">{listItems}</ul>);
+    }
+    listItems = [];
+    listType = null;
+  };
+
+  lines.forEach((line, i) => {
+    if (/^[-*] (.+)/.test(line)) {
+      listType = "ul";
+      listItems.push(<li key={`li-${i}`} className="text-sm text-gray-700">{parseInline(line.replace(/^[-*] /, ""), i)}</li>);
+    } else if (/^\d+\. (.+)/.test(line)) {
+      listType = "ol";
+      listItems.push(<li key={`li-${i}`} className="text-sm text-gray-700">{parseInline(line.replace(/^\d+\. /, ""), i)}</li>);
+    } else {
+      flushList();
+      if (/^### (.+)/.test(line)) result.push(<p key={`l-${i}`} className="font-semibold text-sm text-gray-800 mt-2">{line.replace(/^### /, "")}</p>);
+      else if (/^## (.+)/.test(line)) result.push(<p key={`l-${i}`} className="font-bold text-sm text-gray-900 mt-3">{line.replace(/^## /, "")}</p>);
+      else if (/^# (.+)/.test(line)) result.push(<p key={`l-${i}`} className="font-bold text-base text-gray-900 mt-3">{line.replace(/^# /, "")}</p>);
+      else if (line.trim() === "") result.push(<br key={`l-${i}`} />);
+      else result.push(<p key={`l-${i}`} className="text-sm text-gray-700 leading-relaxed">{parseInline(line, i)}</p>);
+    }
+  });
+
+  flushList();
+  return result;
+}
+
 interface FormField {
   label: string;
   type: string;
@@ -23,6 +72,10 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [loadingForm, setLoadingForm] = useState(false);
+  const [hasFormNode, setHasFormNode] = useState(false);
+  const [hasFileUploadNode, setHasFileUploadNode] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<{ name: string; content: string } | null>(null);
+  const [fileUploading, setFileUploading] = useState(false);
   const [step, setStep] = useState<"form" | "result">("form");
   const [fileExtracting, setFileExtracting] = useState<Record<string, boolean>>({});
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
@@ -52,18 +105,22 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
       if (!wfData.success) return;
       const nodes: any[] = wfData.data.nodes || [];
       const formNode = nodes.find((n: any) => n.type === "formInput");
-      if (!formNode?.data?.formId) { setFormFields([]); return; }
-      const fRes = await fetch(`/api/forms/${formNode.data.formId}`);
-      const fData = await fRes.json();
-      if (fData.success && fData.data?.fields) {
-        const fields: FormField[] = fData.data.fields;
-        setFormFields(fields);
-        setFormValues((prev) => {
-          const init: Record<string, string> = {};
-          fields.forEach((f) => { init[f.label] = prev[f.label] ?? ""; });
-          return init;
-        });
+      if (!formNode?.data?.formId) { setHasFormNode(false); setFormFields([]); } else {
+        setHasFormNode(true);
+        const fRes = await fetch(`/api/forms/${formNode.data.formId}`);
+        const fData = await fRes.json();
+        if (fData.success && fData.data?.fields) {
+          const fields: FormField[] = fData.data.fields;
+          setFormFields(fields);
+          setFormValues((prev) => {
+            const init: Record<string, string> = {};
+            fields.forEach((f) => { init[f.label] = prev[f.label] ?? ""; });
+            return init;
+          });
+        }
       }
+      const fileUploadNode = nodes.find((n: any) => n.type === "fileUpload");
+      setHasFileUploadNode(!!fileUploadNode);
     } finally {
       setLoadingForm(false);
     }
@@ -74,6 +131,9 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
       setStep("form");
       setFormFields([]);
       setFormValues({});
+      setHasFormNode(false);
+      setHasFileUploadNode(false);
+      setUploadedFile(null);
       loadFormFields();
     }
   }, [isOpen, workflowId]);
@@ -86,7 +146,24 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
 
   const handleRun = async () => {
     setStep("result");
-    await execute(formValues);
+    const vars: Record<string, any> = { ...formValues };
+    if (uploadedFile) vars["uploadedFileContent"] = uploadedFile.content;
+    await execute(vars);
+  };
+
+  const handleWorkflowFileChange = async (file: File) => {
+    setFileUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/files/extract", { method: "POST", body: fd });
+      const data = await res.json();
+      setUploadedFile({ name: file.name, content: data.success ? data.text : `[File: ${file.name}]` });
+    } catch {
+      setUploadedFile({ name: file.name, content: `[File: ${file.name}]` });
+    } finally {
+      setFileUploading(false);
+    }
   };
 
   const isExtracting = Object.values(fileExtracting).some(Boolean);
@@ -153,7 +230,7 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
                       <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
                       <span className="text-sm text-gray-500">Loading form fields...</span>
                     </div>
-                  ) : formFields.length > 0 ? (
+                  ) : hasFormNode && formFields.length > 0 ? (
                     <>
                       {/* Step indicator */}
                       <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -264,9 +341,38 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
                         ))}
                       </div>
 
+                      {hasFileUploadNode && (
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Upload File</label>
+                          <label className={`flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-xl cursor-pointer transition ${
+                            uploadedFile ? "border-emerald-300 bg-emerald-50" : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                          }`}>
+                            <input type="file" accept=".pdf,.txt,.md,.csv" className="hidden"
+                              onChange={(e) => { const f = e.target.files?.[0]; if (f) handleWorkflowFileChange(f); }} />
+                            {fileUploading ? (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                                <span className="text-xs text-blue-600">Extracting content...</span>
+                              </div>
+                            ) : uploadedFile ? (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="text-emerald-500 text-xl">✓</span>
+                                <span className="text-xs font-medium text-emerald-700">{uploadedFile.name}</span>
+                                <span className="text-xs text-emerald-500">Click to change</span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="text-2xl text-gray-300">📄</span>
+                                <span className="text-xs text-gray-500">Click to upload PDF, TXT, CSV</span>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+                      )}
+
                       <button
                         onClick={handleRun}
-                        disabled={isExtracting}
+                        disabled={isExtracting || fileUploading || (hasFileUploadNode && !uploadedFile)}
                         className="w-full py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-2 hover:bg-slate-800 transition"
                       >
                         {isExtracting ? (
@@ -276,21 +382,52 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
                         )}
                       </button>
                     </>
-                  ) : (
+                  ) : !hasFormNode ? (
                     <div className="py-8 flex flex-col items-center gap-4">
-                      <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center text-3xl">▢</div>
+                      <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center text-3xl">▶</div>
                       <div className="text-center">
                         <p className="font-medium text-gray-700">Ready to run</p>
                         <p className="text-sm text-gray-400 mt-1">This workflow has no form inputs</p>
                       </div>
+
+                      {hasFileUploadNode && (
+                        <div className="w-full space-y-1.5">
+                          <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Upload File</label>
+                          <label className={`flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-xl cursor-pointer transition ${
+                            uploadedFile ? "border-emerald-300 bg-emerald-50" : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                          }`}>
+                            <input type="file" accept=".pdf,.txt,.md,.csv" className="hidden"
+                              onChange={(e) => { const f = e.target.files?.[0]; if (f) handleWorkflowFileChange(f); }} />
+                            {fileUploading ? (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                                <span className="text-xs text-blue-600">Extracting content...</span>
+                              </div>
+                            ) : uploadedFile ? (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="text-emerald-500 text-xl">✓</span>
+                                <span className="text-xs font-medium text-emerald-700">{uploadedFile.name}</span>
+                                <span className="text-xs text-emerald-500">Click to change</span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col items-center gap-1">
+                                <span className="text-2xl text-gray-300">📄</span>
+                                <span className="text-xs text-gray-500">Click to upload PDF, TXT, CSV</span>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+                      )}
+
                       <button
                         onClick={handleRun}
-                        className="px-8 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition"
+                        disabled={fileUploading || (hasFileUploadNode && !uploadedFile)}
+                        className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition disabled:opacity-50 whitespace-nowrap"
                       >
                         ▶ Run Workflow
                       </button>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               )}
 
@@ -370,10 +507,10 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
                             <span className="text-blue-500">🤖</span>
                             <span className="text-xs font-semibold text-blue-700">AI Response</span>
                           </div>
-                          <div className="p-4 bg-white">
-                            <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                              {execution.result.output.aiOutput}
-                            </p>
+                          <div className="p-4 bg-white space-y-1">
+                            <div className="pb-1">
+                              {renderMarkdown(execution.result.output.aiOutput)}
+                            </div>
                           </div>
                         </div>
                       )}
@@ -398,10 +535,7 @@ export default function ExecutionModal({ isOpen, onClose, workflowId }: Props) {
                         <div className="flex items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
                           <span className="text-xl">✅</span>
                           <div>
-                            <p className="text-sm font-medium text-emerald-700">Email Sent</p>
-                            {execution.result.output.emailMessageId && (
-                              <p className="text-xs text-emerald-500 font-mono">{execution.result.output.emailMessageId}</p>
-                            )}
+                            <p className="text-sm font-medium text-emerald-700">Email Sent Successfully</p>
                           </div>
                         </div>
                       )}
@@ -465,9 +599,9 @@ function ExecutionHistoryCard({ exec }: { exec: Execution }) {
   const [open, setOpen] = useState(false);
 
   const statusConfig: Record<string, { color: string; bg: string; border: string; dot: string; label: string }> = {
-    running: { color: "text-amber-700", bg: "bg-amber-50", border: "border-amber-200", dot: "bg-amber-400", label: "Running" },
-    success: { color: "text-emerald-700", bg: "bg-emerald-50", border: "border-emerald-200", dot: "bg-emerald-500", label: "Success" },
-    failed:  { color: "text-red-600",     bg: "bg-red-50",     border: "border-red-200",     dot: "bg-red-500",     label: "Failed" },
+    running: { color: "text-amber-700", bg: "bg-amber-100", border: "border-amber-300", dot: "bg-amber-400", label: "Running" },
+    success: { color: "text-emerald-800", bg: "bg-emerald-100", border: "border-emerald-400", dot: "bg-emerald-500", label: "Success" },
+    failed:  { color: "text-red-700",     bg: "bg-red-100",     border: "border-red-300",     dot: "bg-red-500",     label: "Failed" },
   };
   const s = statusConfig[exec.status] || statusConfig.running;
 
@@ -476,15 +610,15 @@ function ExecutionHistoryCard({ exec }: { exec: Execution }) {
     : null;
 
   return (
-    <div className="rounded-xl border border-gray-100 overflow-hidden hover:border-gray-200 transition">
+    <div className="rounded-xl   border  overflow-hidden  transition ">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-3 px-4 py-3 bg-white hover:bg-gray-50 transition text-left"
+        className="border-2 border-slate-100 w-full flex items-center gap-3 px-4 py-3 bg-gray-100 hover:bg-gray-200 transition text-left"
       >
         <span className={`w-2 h-2 rounded-full shrink-0 ${s.dot}`} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${s.bg} ${s.color} ${s.border}`}>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border shrink-0 ${s.bg} ${s.color} ${s.border}`}>
               {s.label}
             </span>
             {duration && <span className="text-xs text-gray-400">{duration}</span>}
@@ -515,7 +649,7 @@ function ExecutionHistoryCard({ exec }: { exec: Execution }) {
           {exec.result?.output?.aiOutput && (
             <div className="rounded-lg bg-white border border-blue-100 p-3">
               <p className="text-xs font-semibold text-blue-600 mb-1">AI Response</p>
-              <p className="text-xs text-gray-600 whitespace-pre-wrap line-clamp-6">{exec.result.output.aiOutput}</p>
+              <div className="text-xs text-gray-600 space-y-1 line-clamp-6">{renderMarkdown(exec.result.output.aiOutput)}</div>
             </div>
           )}
 
@@ -528,7 +662,7 @@ function ExecutionHistoryCard({ exec }: { exec: Execution }) {
             )}
             {exec.result?.output?.emailSent && (
               <span className="flex items-center gap-1 text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-lg">
-                ✅ Email sent
+                ✅ Email sent successfully
               </span>
             )}
           </div>

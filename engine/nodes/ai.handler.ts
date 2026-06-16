@@ -10,7 +10,7 @@ const INTERNAL_KEYS = new Set([
   "formId", "workflowName", "workflowDescription",
   "aiOutput", "pdfUrl", "pdfId", "pdfBuffer",
   "emailSent", "emailMessageId", "webhookStatus",
-  "fileUploadConfigured", "fileUploadConfig",
+  "fileUploadConfigured", "fileUploadConfig", "uploadedFileContent",
   "__conditionResult", "__finalMessage", "__redirectUrl",
 ]);
 

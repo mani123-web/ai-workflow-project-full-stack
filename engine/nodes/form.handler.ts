@@ -11,7 +11,7 @@ export async function handleFormNode(node: any, ctx: ExecutionContext): Promise<
 
   const vars = ctx.variables;
   const formKeys = Object.keys(vars).filter(
-    (k) => !k.startsWith("__") && k !== "formId" && k !== "workflowName" && k !== "workflowDescription"
+    (k) => !k.startsWith("__") && k !== "formId" && k !== "workflowName" && k !== "workflowDescription" && k !== "uploadedFileContent" && k !== "fileContent"
   );
 
   if (formKeys.length > 0) {

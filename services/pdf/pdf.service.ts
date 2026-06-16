@@ -54,6 +54,21 @@ export class PdfService {
     data
   );
 }*/
+private sanitizeForPdf(text: string): string {
+  return text
+    .replace(/\t/g, '    ')           // tabs -> 4 spaces
+    .replace(/\r/g, '')               // strip CR
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // control chars except \n
+    .replace(/[^\x00-\xFF]/g, (ch) => {             // non-latin1 -> closest ASCII or drop
+      const map: Record<string, string> = {
+        '\u2018': "'", '\u2019': "'", '\u201C': '"', '\u201D': '"',
+        '\u2013': '-', '\u2014': '--', '\u2026': '...', '\u2022': '*',
+      };
+      return map[ch] ?? '';
+    });
+}
+
 async generatePdf(content: string) {
   const pdfDoc = await PDFDocument.create();
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -62,8 +77,8 @@ async generatePdf(content: string) {
   const lineHeight = 18;
   const margin = 50;
 
-  // ** markdown bold ** remove karo
-  const cleanContent = content.replace(/\*\*/g, '');
+  // strip markdown bold + sanitize WinAnsi-incompatible chars
+  const cleanContent = this.sanitizeForPdf(content.replace(/\*\*/g, ''));
 
   // Lines banao newline se
   const paragraphs = cleanContent.split('\n');

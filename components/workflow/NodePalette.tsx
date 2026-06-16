@@ -27,7 +27,7 @@ const groups = [
   {
     label: "Data",
     nodes: [
-      { type: "fileUpload", label: "File Upload", icon: Upload },
+    //  { type: "fileUpload", label: "File Upload", icon: Upload },
       { type: "generatePDF", label: "Generate PDF", icon: FileOutput },
     ],
   },

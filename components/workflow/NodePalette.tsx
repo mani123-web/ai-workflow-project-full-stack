@@ -120,7 +120,7 @@ export default function NodePalette() {
                         }}
                         className="flex items-center gap-2.5 px-2 py-2 rounded-md cursor-move hover:bg-gray-100 group"
                       >
-                        <div className="w-6 h-6 rounded-md bg-gray-100 group-hover:bg-white flex items-center justify-center flex-shrink-0 border border-gray-200">
+                        <div className="w-6 h-6 rounded-md bg-gray-100 group-hover:bg-white flex items-center justify-center shrink-0 border border-gray-200">
                           <Icon size={13} className="text-gray-600" />
                         </div>
                         <span className="text-xs text-gray-700 font-medium">

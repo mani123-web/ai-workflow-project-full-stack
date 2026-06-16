@@ -28,7 +28,7 @@ export class FormRepository {
     await connectDB();
 
     return Form.findByIdAndUpdate(id, data, {
-      new: true,
+      returnDocument: 'after',
     });
   }
 

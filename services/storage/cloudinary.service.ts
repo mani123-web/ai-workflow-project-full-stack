@@ -25,17 +25,10 @@ export class CloudinaryService {
       const stream =
         cloudinary.uploader.upload_stream(
           {
-            resource_type:
-              "raw",
-
-            folder:
-              "ai-workflow-platform/pdfs",
-
-            public_id:
-              fileName.replace(
-                ".pdf",
-                ""
-              ),
+            resource_type: "raw",
+            folder: "ai-workflow-platform/pdfs",
+            public_id: fileName.replace(".pdf", ""),
+            format: "pdf",
           },
 
           (

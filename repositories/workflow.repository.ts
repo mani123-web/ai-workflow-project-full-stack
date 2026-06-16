@@ -20,7 +20,7 @@ export class WorkflowRepository {
 
   async update(id: string, data: any) {
     return Workflow.findByIdAndUpdate(id, data, {
-      new: true,
+      returnDocument: 'after',
     });
   }
   async findByIdAndUser(id: string, userId: string) {

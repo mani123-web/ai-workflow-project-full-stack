@@ -13,13 +13,13 @@ const groups = [
     nodes: [
       { type: "start", label: "Start", icon: Play },
       { type: "end", label: "End", icon: Square },
-      { type: "condition", label: "Condition", icon: GitBranch },
+     // { type: "condition", label: "Condition", icon: GitBranch },
     ],
   },
   {
     label: "Tools",
     nodes: [
-      { type: "webhook", label: "Webhook", icon: Webhook },
+     // { type: "webhook", label: "Webhook", icon: Webhook },
       { type: "formInput", label: "Form Input", icon: FileText },
       { type: "prompt", label: "AI Prompt", icon: Brain },
     ],

@@ -26,7 +26,7 @@ export class WorkflowExecutionRepository {
     return await WorkflowExecution.findByIdAndUpdate(
       id,
       data,
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
 
@@ -57,7 +57,7 @@ export class WorkflowExecutionRepository {
         },
       },
     },
-  { new: true }
+  { returnDocument: 'after' }
   );
 }
 }

@@ -1,5 +1,5 @@
 "use client";
-import { nodeTypes } from "./nodeTypes";
+import { nodeTypes as baseNodeTypes } from "./nodeTypes";
 import { Node, ReactFlowInstance } from "reactflow";
 import NodeConfigPanel from "./NodeConfigPanel";
 import {
@@ -7,7 +7,7 @@ import {
   addEdge, useNodesState, useEdgesState,
   Connection, Edge,
 } from "reactflow";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "reactflow/dist/style.css";
 import NodePalette from "./NodePalette";
 import ExecutionModal from "./ExecutionModal";
@@ -18,6 +18,7 @@ interface Props {
 export default function WorkflowCanvas({
   workflowId,
 }: Props) {
+  const nodeTypes = useMemo(() => baseNodeTypes, []);
   const [showPalette, setShowPalette] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
   const [showExecution, setShowExecution] = useState(false);

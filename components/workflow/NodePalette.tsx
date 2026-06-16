@@ -14,19 +14,14 @@ const groups = [
       { type: "start", label: "Start", icon: Play },
       { type: "end", label: "End", icon: Square },
       { type: "condition", label: "Condition", icon: GitBranch },
-      { type: "delay", label: "Delay", icon: Clock },
     ],
   },
   {
     label: "Tools",
     nodes: [
       { type: "webhook", label: "Webhook", icon: Webhook },
-      { type: "formSelector", label: "Form Selector", icon: List },
       { type: "formInput", label: "Form Input", icon: FileText },
-      { type: "formValidation", label: "Form Validation", icon: CheckCircle },
       { type: "prompt", label: "AI Prompt", icon: Brain },
-      { type: "aiModel", label: "AI Model", icon: Cpu },
-      { type: "aiOutput", label: "AI Output", icon: Sparkles },
     ],
   },
   {
@@ -34,19 +29,12 @@ const groups = [
     nodes: [
       { type: "fileUpload", label: "File Upload", icon: Upload },
       { type: "generatePDF", label: "Generate PDF", icon: FileOutput },
-      { type: "generateDOCX", label: "Generate DOCX", icon: FileBadge },
-      { type: "mergePDF", label: "Merge PDF", icon: Files },
-      { type: "cloudinaryStorage", label: "Cloudinary Storage", icon: Cloud },
-      { type: "downloadFile", label: "Download File", icon: Download },
-      { type: "deleteFile", label: "Delete File", icon: Trash2 },
     ],
   },
   {
     label: "Delivery",
     nodes: [
       { type: "email", label: "Email", icon: Mail },
-      { type: "notification", label: "Notification", icon: Bell },
-      { type: "webhookAction", label: "Webhook Action", icon: Send },
     ],
   },
 ];

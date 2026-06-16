@@ -69,95 +69,10 @@ export default function NodeConfigPanel({ selectedNode, updateNodeData }: Props)
                 <input value={selectedNode.data?.template || ""} onChange={(e) => updateNodeData(selectedNode.id, "template", e.target.value)} className={inputClass} placeholder="Template name" />
               </div>
             )}
-
-            {type === "cloudinaryStorage" && (
-              <div>
-                <label className={labelClass}>Folder</label>
-                <input value={selectedNode.data?.folder || ""} onChange={(e) => updateNodeData(selectedNode.id, "folder", e.target.value)} className={inputClass} placeholder="Folder path" />
-              </div>
-            )}
-
-            {type === "delay" && (
-              <div>
-                <label className={labelClass}>Delay (seconds)</label>
-                <input type="number" value={selectedNode.data?.delaySeconds || ""} onChange={(e) => updateNodeData(selectedNode.id, "delaySeconds", e.target.value)} className={inputClass} placeholder="e.g. 30" />
-              </div>
-            )}
-
-            {type === "formSelector" && (
-              <div>
-                <label className={labelClass}>Form ID</label>
-                <input value={selectedNode.data?.formId || ""} onChange={(e) => updateNodeData(selectedNode.id, "formId", e.target.value)} className={inputClass} placeholder="Form ID" />
-              </div>
-            )}
-
-            {type === "formValidation" && (
-              <div>
-                <label className={labelClass}>Validation Rule</label>
-                <input value={selectedNode.data?.validationRule || ""} onChange={(e) => updateNodeData(selectedNode.id, "validationRule", e.target.value)} className={inputClass} placeholder="Validation rule" />
-              </div>
-            )}
-
-            {type === "aiModel" && (
-              <div>
-                <label className={labelClass}>Model</label>
-                <input value={selectedNode.data?.model || ""} onChange={(e) => updateNodeData(selectedNode.id, "model", e.target.value)} className={inputClass} placeholder="e.g. Gemini 2.5 Flash" />
-              </div>
-            )}
-
-            {type === "aiOutput" && (
-              <div>
-                <label className={labelClass}>Output Variable</label>
-                <input value={selectedNode.data?.outputVariable || ""} onChange={(e) => updateNodeData(selectedNode.id, "outputVariable", e.target.value)} className={inputClass} placeholder="Output variable name" />
-              </div>
-            )}
-
-            {type === "generateDOCX" && (
-              <div>
-                <label className={labelClass}>Template Name</label>
-                <input value={selectedNode.data?.template || ""} onChange={(e) => updateNodeData(selectedNode.id, "template", e.target.value)} className={inputClass} placeholder="Template name" />
-              </div>
-            )}
-
-            {type === "mergePDF" && (
-              <div>
-                <label className={labelClass}>Merge Strategy</label>
-                <input value={selectedNode.data?.mergeStrategy || ""} onChange={(e) => updateNodeData(selectedNode.id, "mergeStrategy", e.target.value)} className={inputClass} placeholder="Merge strategy" />
-              </div>
-            )}
-
-            {type === "downloadFile" && (
-              <div>
-                <label className={labelClass}>File Source</label>
-                <input value={selectedNode.data?.fileSource || ""} onChange={(e) => updateNodeData(selectedNode.id, "fileSource", e.target.value)} className={inputClass} placeholder="File source URL" />
-              </div>
-            )}
-
-            {type === "deleteFile" && (
-              <div>
-                <label className={labelClass}>File ID</label>
-                <input value={selectedNode.data?.fileId || ""} onChange={(e) => updateNodeData(selectedNode.id, "fileId", e.target.value)} className={inputClass} placeholder="File ID" />
-              </div>
-            )}
-
             {type === "fileUpload" && (
               <div>
                 <label className={labelClass}>Allowed File Type</label>
                 <input value={selectedNode.data?.allowedType || ""} onChange={(e) => updateNodeData(selectedNode.id, "allowedType", e.target.value)} className={inputClass} placeholder="e.g. .pdf, .docx" />
-              </div>
-            )}
-
-            {type === "notification" && (
-              <div>
-                <label className={labelClass}>Message</label>
-                <textarea value={selectedNode.data?.message || ""} onChange={(e) => updateNodeData(selectedNode.id, "message", e.target.value)} rows={3} className={`${inputClass} resize-none`} placeholder="Notification message" />
-              </div>
-            )}
-
-            {type === "webhookAction" && (
-              <div>
-                <label className={labelClass}>Webhook URL</label>
-                <input value={selectedNode.data?.url || ""} onChange={(e) => updateNodeData(selectedNode.id, "url", e.target.value)} className={inputClass} placeholder="https://..." />
               </div>
             )}
 

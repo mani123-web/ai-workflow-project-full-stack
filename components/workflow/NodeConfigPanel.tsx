@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Node } from "reactflow";
 
 interface Props {
@@ -7,7 +8,37 @@ interface Props {
   updateNodeData: (nodeId: string, key: string, value: string) => void;
 }
 
-export default function NodeConfigPanel({ selectedNode, updateNodeData }: Props) {
+export default function NodeConfigPanel({
+  selectedNode,
+  updateNodeData,
+}: Props) {
+  const [forms, setForms] = useState([]);
+  const [prompts, setPrompts] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/forms")
+      .then((res) => res.json())
+      .then((data) => {
+        setForms(data.data || []);
+      });
+  }, []);
+  // Fetch prompts
+  useEffect(() => {
+    const fetchPrompts = async () => {
+      try {
+        const response = await fetch("/api/prompts");
+
+        const data = await response.json();
+
+        if (data.success) {
+          setPrompts(data.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch prompts", error);
+      }
+    };
+
+    fetchPrompts();
+  }, []);
   if (!selectedNode) return null;
 
   const type = selectedNode.type;
@@ -16,7 +47,8 @@ export default function NodeConfigPanel({ selectedNode, updateNodeData }: Props)
     "w-full border border-gray-200 rounded-lg px-3 py-2 mt-1 text-sm bg-white focus:outline-none focus:border-gray-400 placeholder-gray-400";
   const disabledClass =
     "w-full border border-gray-100 rounded-lg px-3 py-2 mt-1 text-sm bg-gray-50 text-gray-500 cursor-not-allowed";
-  const labelClass = "text-xs font-medium text-gray-500 uppercase tracking-wide";
+  const labelClass =
+    "text-xs font-medium text-gray-500 uppercase tracking-wide";
 
   return (
     <div className="h-full w-full overflow-y-auto bg-white border-l border-gray-200">
@@ -29,88 +61,476 @@ export default function NodeConfigPanel({ selectedNode, updateNodeData }: Props)
         {/* Type */}
         <div className="bg-gray-50 rounded-lg px-3 py-2.5 border border-gray-100">
           <p className={labelClass}>Type</p>
-          <p className="text-sm font-medium text-gray-800 mt-0.5 capitalize">{selectedNode.type}</p>
+          <p className="text-sm font-medium text-gray-800 mt-0.5 capitalize">
+            {selectedNode.type}
+          </p>
         </div>
 
         {/* Node ID */}
+        {/* }
         <div className="bg-gray-50 rounded-lg px-3 py-2.5 border border-gray-100">
           <p className={labelClass}>Node ID</p>
-          <p className="text-xs text-gray-500 mt-0.5 font-mono truncate">{selectedNode.id}</p>
+          <p className="text-xs text-gray-500 mt-0.5 font-mono truncate">
+            {selectedNode.id}
+          </p>
         </div>
+        */}
 
         <div className="border-t border-gray-100 pt-3">
           <p className={`${labelClass} mb-3`}>Properties</p>
 
           <div className="space-y-3">
-
             {type === "prompt" && (
               <div>
-                <label className={labelClass}>Prompt</label>
-                <textarea
-                  value={selectedNode.data?.prompt || ""}
-                  onChange={(e) => updateNodeData(selectedNode.id, "prompt", e.target.value)}
-                  rows={4}
-                  className={`${inputClass} resize-none`}
-                  placeholder="Enter prompt..."
-                />
+                <label className={labelClass}>Select Prompt</label>
+
+                <select
+                  value={selectedNode.data?.promptId || ""}
+                  onChange={(e) => {
+                    console.log("Selected Prompt:", e.target.value);
+
+                    updateNodeData(selectedNode.id, "promptId", e.target.value);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="">Select Prompt</option>
+
+                  {prompts.map((prompt: any) => (
+                    <option key={prompt._id} value={prompt._id}>
+                      {prompt.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
 
-            {type === "email" && (
-              <div>
-                <label className={labelClass}>Recipient</label>
-                <input value={selectedNode.data?.recipient || ""} onChange={(e) => updateNodeData(selectedNode.id, "recipient", e.target.value)} className={inputClass} placeholder="email@example.com" />
-              </div>
-            )}
+          {type === "email" && (
+  <>
+    <div>
+      <label className={labelClass}>
+        Recipient Email
+      </label>
 
+      <input
+        value={
+          selectedNode.data?.recipient || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "recipient",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="user@example.com"
+      />
+    </div>
+
+    <div>
+      <label className={labelClass}>
+        Subject
+      </label>
+
+      <input
+        value={
+          selectedNode.data?.subject || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "subject",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="Resume Report"
+      />
+    </div>
+
+    <div>
+      <label className={labelClass}>
+        Attach Generated PDF
+      </label>
+
+      <select
+        value={
+          selectedNode.data?.attachPdf ||
+          "true"
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "attachPdf",
+            e.target.value
+          )
+        }
+        className={inputClass}
+      >
+        <option value="true">
+          Yes
+        </option>
+
+        <option value="false">
+          No
+        </option>
+      </select>
+    </div>
+  </>
+)}
             {type === "generatePDF" && (
-              <div>
-                <label className={labelClass}>Template Name</label>
-                <input value={selectedNode.data?.template || ""} onChange={(e) => updateNodeData(selectedNode.id, "template", e.target.value)} className={inputClass} placeholder="Template name" />
-              </div>
+              <>
+                <div>
+                  <label className={labelClass}>PDF Name</label>
+
+                  <input
+                    value={selectedNode.data?.pdfName || ""}
+                    onChange={(e) =>
+                      updateNodeData(selectedNode.id, "pdfName", e.target.value)
+                    }
+                    className={inputClass}
+                    placeholder="Resume Report"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Upload To Cloudinary</label>
+
+                  <select
+                    value={selectedNode.data?.uploadToCloudinary || "true"}
+                    onChange={(e) =>
+                      updateNodeData(
+                        selectedNode.id,
+                        "uploadToCloudinary",
+                        e.target.value,
+                      )
+                    }
+                    className={inputClass}
+                  >
+                    <option value="true">Yes</option>
+
+                    <option value="false">No</option>
+                  </select>
+                </div>
+              </>
             )}
             {type === "fileUpload" && (
-              <div>
-                <label className={labelClass}>Allowed File Type</label>
-                <input value={selectedNode.data?.allowedType || ""} onChange={(e) => updateNodeData(selectedNode.id, "allowedType", e.target.value)} className={inputClass} placeholder="e.g. .pdf, .docx" />
-              </div>
+              <>
+                <div>
+                  <label className={labelClass}>Allowed File Types</label>
+
+                  <input
+                    value={selectedNode.data?.allowedTypes || ""}
+                    onChange={(e) =>
+                      updateNodeData(
+                        selectedNode.id,
+                        "allowedTypes",
+                        e.target.value,
+                      )
+                    }
+                    className={inputClass}
+                    placeholder=".pdf,.docx,.png"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Max File Size (MB)</label>
+
+                  <input
+                    type="number"
+                    value={selectedNode.data?.maxSize || ""}
+                    onChange={(e) =>
+                      updateNodeData(selectedNode.id, "maxSize", e.target.value)
+                    }
+                    className={inputClass}
+                    placeholder="10"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Required</label>
+
+                  <select
+                    value={selectedNode.data?.required || "true"}
+                    onChange={(e) =>
+                      updateNodeData(
+                        selectedNode.id,
+                        "required",
+                        e.target.value,
+                      )
+                    }
+                    className={inputClass}
+                  >
+                    <option value="true">Yes</option>
+
+                    <option value="false">No</option>
+                  </select>
+                </div>
+              </>
             )}
 
-            {type === "start" && (
-              <div>
-                <label className={labelClass}>Workflow Type</label>
-                <input value={selectedNode.data?.workflowType || ""} onChange={(e) => updateNodeData(selectedNode.id, "workflowType", e.target.value)} className={inputClass} placeholder="e.g. automated" />
-              </div>
-            )}
+         {type === "end" && (
+  <>
+    <div>
+      <label className={labelClass}>
+        Success Message
+      </label>
 
-            {type === "end" && (
-              <div>
-                <label className={labelClass}>Success Message</label>
-                <input value={selectedNode.data?.successMessage || ""} onChange={(e) => updateNodeData(selectedNode.id, "successMessage", e.target.value)} className={inputClass} placeholder="Workflow completed!" />
-              </div>
-            )}
+      <input
+        value={
+          selectedNode.data?.successMessage || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "successMessage",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="Workflow completed successfully"
+      />
+    </div>
 
-            {type === "condition" && (
-              <div>
-                <label className={labelClass}>Condition Expression</label>
-                <input value={selectedNode.data?.condition || ""} onChange={(e) => updateNodeData(selectedNode.id, "condition", e.target.value)} className={inputClass} placeholder="e.g. score > 50" />
-              </div>
-            )}
+    <div>
+      <label className={labelClass}>
+        Redirect URL (Optional)
+      </label>
 
-            {type === "webhook" && (
-              <div>
-                <label className={labelClass}>Webhook URL</label>
-                <input value={selectedNode.data?.url || ""} onChange={(e) => updateNodeData(selectedNode.id, "url", e.target.value)} className={inputClass} placeholder="https://..." />
-              </div>
-            )}
+      <input
+        value={
+          selectedNode.data?.redirectUrl || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "redirectUrl",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="/dashboard"
+      />
+    </div>
+  </>
+)}
+{type === "start" && (
+  <>
+    <div>
+      <label className={labelClass}>
+        Workflow Name
+      </label>
+
+      <input
+        value={
+          selectedNode.data?.workflowName || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "workflowName",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="Resume Workflow"
+      />
+    </div>
+
+    <div>
+      <label className={labelClass}>
+        Description
+      </label>
+
+      <textarea
+        value={
+          selectedNode.data?.description || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "description",
+            e.target.value
+          )
+        }
+        rows={3}
+        className={`${inputClass} resize-none`}
+        placeholder="Workflow description"
+      />
+    </div>
+  </>
+)}
+
+
+          {type === "condition" && (
+  <>
+    <div>
+      <label className={labelClass}>
+        Condition Type
+      </label>
+
+      <select
+        value={
+          selectedNode.data?.conditionType || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "conditionType",
+            e.target.value
+          )
+        }
+        className={inputClass}
+      >
+        <option value="">
+          Select Condition
+        </option>
+
+        <option value="equals">
+          Equals
+        </option>
+
+        <option value="contains">
+          Contains
+        </option>
+
+        <option value="greaterThan">
+          Greater Than
+        </option>
+
+        <option value="lessThan">
+          Less Than
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label className={labelClass}>
+        Field
+      </label>
+
+      <input
+        value={
+          selectedNode.data?.field || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "field",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="Experience"
+      />
+    </div>
+
+    <div>
+      <label className={labelClass}>
+        Value
+      </label>
+
+      <input
+        value={
+          selectedNode.data?.value || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "value",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="2"
+      />
+    </div>
+  </>
+)}
+
+           {type === "webhook" && (
+  <>
+    <div>
+      <label className={labelClass}>
+        Webhook URL
+      </label>
+
+      <input
+        value={
+          selectedNode.data?.url || ""
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "url",
+            e.target.value
+          )
+        }
+        className={inputClass}
+        placeholder="https://api.example.com/webhook"
+      />
+    </div>
+
+    <div>
+      <label className={labelClass}>
+        HTTP Method
+      </label>
+
+      <select
+        value={
+          selectedNode.data?.method ||
+          "POST"
+        }
+        onChange={(e) =>
+          updateNodeData(
+            selectedNode.id,
+            "method",
+            e.target.value
+          )
+        }
+        className={inputClass}
+      >
+        <option value="POST">
+          POST
+        </option>
+
+        <option value="GET">
+          GET
+        </option>
+
+        <option value="PUT">
+          PUT
+        </option>
+
+        <option value="DELETE">
+          DELETE
+        </option>
+      </select>
+    </div>
+  </>
+)}
 
             {type === "formInput" && (
               <div>
-                <label className={labelClass}>Field Name</label>
-                <input value={selectedNode.data?.fieldName || ""} onChange={(e) => updateNodeData(selectedNode.id, "fieldName", e.target.value)} className={inputClass} placeholder="Field name" />
+                <label className={labelClass}>Select Form</label>
+
+                <select
+                  value={selectedNode.data?.formId || ""}
+                  onChange={(e) =>
+                    updateNodeData(selectedNode.id, "formId", e.target.value)
+                  }
+                  className={inputClass}
+                >
+                  <option value="">Select Form</option>
+
+                  {forms.map((form: any) => (
+                    <option key={form._id} value={form._id}>
+                      {form.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
-
           </div>
         </div>
       </div>

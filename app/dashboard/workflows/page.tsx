@@ -1,12 +1,18 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import Workflow from "@/models/Workflow";
 import WorkflowList from "./WorkflowList";
+import { redirect } from "next/navigation";
 
 export default async function WorkflowsPage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) redirect("/login");
+
   await connectDB();
 
   const workflows =
-    await Workflow.find()
+    await Workflow.find({ userId: session.user.id })
       .sort({
         createdAt: -1,
       })

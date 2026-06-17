@@ -1,12 +1,18 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import Form from "@/models/Form";
 import FormCard from "./FormCard";
+import { redirect } from "next/navigation";
 
 export default async function FormsPage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) redirect("/login");
+
   await connectDB();
- const rawForms = await Form.find().sort({ createdAt: -1 }).lean();
-  const forms = JSON.parse(JSON.stringify(rawForms)); // YE ADD KARO
+  const rawForms = await Form.find({ userId: session.user.id }).sort({ createdAt: -1 }).lean();
+  const forms = JSON.parse(JSON.stringify(rawForms));
 
 
   return (

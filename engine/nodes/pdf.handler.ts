@@ -13,9 +13,13 @@ export async function handlePdfNode(
   ctx.addLog("Generating PDF...");
   await connectDB();
 
-  const content =
-    ctx.getVariable("aiOutput") ||
-    JSON.stringify(ctx.variables, null, 2);
+  const skipKeys = new Set(["formId", "workflowName", "workflowDescription", "pdfUrl", "pdfId", "pdfBuffer", "uploadedFileContent", "fileContent", "aiOutput"]);
+
+  const aiOutput = ctx.getVariable("aiOutput");
+  const content = aiOutput || Object.entries(ctx.variables)
+    .filter(([k]) => !skipKeys.has(k) && !k.startsWith("__"))
+    .map(([k, v]) => `${k}: ${v ?? ""}`)
+    .join("\n");
 
   const pdfBuffer = await pdfService.generatePdf(content);
   const fileName = `${node.data?.pdfName || "workflow-output"}-${Date.now()}.pdf`;

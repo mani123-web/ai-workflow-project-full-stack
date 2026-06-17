@@ -97,7 +97,7 @@ useEffect(() => {
 
               <a
                 href={`/dashboard/prompts/${prompt._id}`}
-                className="px-4 py-2 border border-blue-500 text-blue-600 font-medium rounded-lg hover:bg-blue-50 transition"
+                className="px-4 py-2 bg-gray-600 hover:bg-gray-800 text-white font-medium rounded-lg transition"
               >
                 Edit
               </a>
@@ -108,7 +108,7 @@ useEffect(() => {
                     prompt._id
                   )
                 }
-                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg transition"
+                className="px-4 py-2 bg-gray-600 hover:bg-gray-800 text-white font-medium rounded-lg transition"
               >
                 Delete
               </button>
@@ -118,7 +118,7 @@ useEffect(() => {
       `/dashboard/prompts/execute/${prompt._id}`
     )
   }
-  className="px-3 py-2 rounded-lg border"
+  className="px-4 py-2 bg-gray-600 hover:bg-gray-800 text-white font-medium rounded-lg transition"
 >
   Execute
 </button>

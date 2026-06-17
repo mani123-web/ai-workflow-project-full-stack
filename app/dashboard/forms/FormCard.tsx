@@ -32,20 +32,20 @@ export default function FormCard({ form }: Props) {
       <div className="flex gap-2 mt-3">
         <Link
           href={`/dashboard/forms/${form._id}`}
-          className="px-3 py-2 bg-blue-600 text-white rounded-lg"
+          className="px-3 py-2 bg-gray-600 text-white rounded-lg"
         >
           Edit
         </Link>
 
         <button
           onClick={() => deleteForm(form._id)}
-          className="px-3 py-2 bg-red-500 text-white rounded-lg"
+          className="px-3 py-2 bg-gray-600 text-white rounded-lg"
         >
           Delete
         </button>
         <Link
           href={`/forms/${form._id}`}
-          className="px-3 py-2 bg-green-600 text-white rounded-lg"
+          className="px-3 py-2 bg-gray-600 text-white rounded-lg"
         >
           Open Form
         </Link>
@@ -53,7 +53,7 @@ export default function FormCard({ form }: Props) {
        
         <Link
   href={`/dashboard/forms/${form._id}/responses`}
-  className="px-3 py-2 bg-purple-200 text-black border-3 border-black rounded-lg"
+  className="px-3 py-2 bg-gray-600 text-white rounded-lg"
 >
   Responses
 </Link>

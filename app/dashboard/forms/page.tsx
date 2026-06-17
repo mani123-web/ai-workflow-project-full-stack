@@ -26,7 +26,7 @@ export default async function FormsPage() {
 
         <Link
           href="/dashboard/forms/builder"
-          className="px-4 py-2 bg-slate-900 text-white rounded-lg"
+          className="px-4 py-2 bg-gray-600 text-white rounded-lg"
         >
           Create Form
         </Link>

@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { nodeTypes as baseNodeTypes } from "./nodeTypes";
 import { Node, ReactFlowInstance } from "reactflow";
 import NodeConfigPanel from "./NodeConfigPanel";
@@ -10,7 +11,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "reactflow/dist/style.css";
 import NodePalette from "./NodePalette";
-import ExecutionModal from "./ExecutionModal";
 interface Props {
   workflowId?: string;
 }
@@ -19,9 +19,9 @@ export default function WorkflowCanvas({
   workflowId,
 }: Props) {
   const nodeTypes = useMemo(() => baseNodeTypes, []);
+  const router = useRouter();
   const [showPalette, setShowPalette] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
-  const [showExecution, setShowExecution] = useState(false);
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [rfInstance, setRfInstance] =
     useState<ReactFlowInstance | null>(null);
@@ -241,15 +241,15 @@ return (
       <div className="flex gap-2">
         {workflowId && (
           <button
-            onClick={() => setShowExecution(true)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium"
+            onClick={() => router.push(`/dashboard/workflows/${workflowId}/execute`)}
+            className="px-4 py-2 bg-slate-700 text-white rounded-lg text-sm font-medium"
           >
-            ▶ Run
+             Run Workflow
           </button>
         )}
         <button
           onClick={saveWorkflow}
-          className="px-4 py-2 bg-slate-900 text-white rounded-lg"
+          className="px-4 py-2 bg-slate-700 text-white rounded-lg"
         >
           Save Workflow
         </button>
@@ -327,13 +327,6 @@ return (
   />
 </div>
 
-      {workflowId && (
-        <ExecutionModal
-          isOpen={showExecution}
-          onClose={() => setShowExecution(false)}
-          workflowId={workflowId}
-        />
-      )}
   </div>
 );
 

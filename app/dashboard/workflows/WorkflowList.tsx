@@ -62,7 +62,7 @@ export default function WorkflowList({
             <div className="flex gap-2 mt-3">
               <Link
                 href={`/dashboard/workflows/${workflow._id}`}
-                className="px-3 py-2 bg-slate-900 text-white rounded-lg"
+                className="px-3 py-2 bg-gray-600 text-white rounded-lg"
               >
                 Open
               </Link>
@@ -73,7 +73,7 @@ export default function WorkflowList({
                     workflow._id
                   )
                 }
-                className="px-3 py-2 bg-red-500 text-white rounded-lg"
+                className="px-3 py-2 bg-gray-700 text-white rounded-lg"
               >
                 Delete
               </button>

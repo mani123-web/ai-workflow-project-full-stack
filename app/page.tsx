@@ -1,4 +1,8 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 export default function Home() {
+   const router = useRouter();
   return (
     <main className="min-h-screen bg-gray-50 px-6 py-16">
 
@@ -18,7 +22,7 @@ export default function Home() {
         </p>
 
         <div className="flex items-center justify-center gap-3 flex-wrap">
-          <button className="px-6 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-gray-700 transition-colors">
+          <button  onClick={() => router.push("/dashboard")} className="px-6 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-gray-700 transition-colors">
             Dashboard →
           </button>
           <button className="px-6 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition-colors">

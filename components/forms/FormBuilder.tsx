@@ -150,7 +150,7 @@ export default function FormBuilder({ formId }: Props) {
   <div className="flex items-center gap-3 shrink-0">
     <button
       onClick={() => setShowPreview(!showPreview)}
-      className="inline-flex items-center gap-2 h-9 px-5 text-sm font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+      className="inline-flex items-center gap-2 h-9 px-5 text-sm font-medium border border-gray-300 rounded-lg text-white bg-gray-700 hover:bg-gray-900 transition-colors"
     >
       {showPreview ? "← Edit" : "▶ Preview"}
     </button>
@@ -161,7 +161,7 @@ export default function FormBuilder({ formId }: Props) {
     ${
       !formName.trim() || fields.length === 0
         ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
-        : "text-gray-700 border-gray-300 hover:bg-gray-50"
+        : "text-white border-gray-300 bg-gray-700 hover:bg-gray-800"
     }`}
 >
   Save

@@ -978,7 +978,7 @@ function ExecutionHistoryCard({ exec }: { exec: Execution }) {
               <p className="text-xs font-semibold text-blue-600 mb-1">
                 AI Response
               </p>
-              <div className="text-xs bg-sky-50 text-gray-600 space-y-1 line-clamp-6">
+              <div className="text-xs bg-sky-50 text-gray-600 space-y-1">
                 {renderMarkdown(exec.result.output.aiOutput)}
               </div>
             </div>

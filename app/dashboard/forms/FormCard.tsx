@@ -24,7 +24,7 @@ export default function FormCard({ form }: Props) {
   };
 
   return (
-    <div className="border rounded-lg p-4 bg-white">
+    <div className="border rounded-lg p-4 bg-white ">
       <h2 className="font-semibold">{form.name}</h2>
 
       <p className="text-sm text-slate-500">{form.description}</p>

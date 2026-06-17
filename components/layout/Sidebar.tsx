@@ -65,7 +65,7 @@ export default function Sidebar() {
   return (
     <aside
       className={`
-        h-screen
+        min-h-screen
         fixed
         left-0
         top-0
@@ -81,8 +81,8 @@ export default function Sidebar() {
         z-40
         ${
           collapsed
-            ? "w-20"
-            : "w-64"
+            ? "w-16 md:w-20"
+            : "w-56 md:w-64"
         }
       `}
     >

@@ -36,16 +36,16 @@ const menuItems = [
     href: "/dashboard/prompts",
     icon: Bot,
   },
-  {
-    name: "Executions",
-    href: "/dashboard/executions",
-    icon: Activity,
-  },
-  {
-    name: "Files",
-    href: "/dashboard/files",
-    icon: FolderOpen,
-  },
+  //{
+   // name: "Executions",
+    //href: "/dashboard/executions",
+    //icon: Activity,
+  //},
+  //{
+  //  name: "Files",
+   // href: "/dashboard/files",
+   // icon: FolderOpen,
+  //},
   {
   name: "Workflow Builder",
   href: "/dashboard/workflows/builder",

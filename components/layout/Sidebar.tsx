@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSidebar } from "@/context/SidebarContext";
 
 import {
   Menu,
@@ -60,17 +60,16 @@ const menuItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-
-  const [collapsed, setCollapsed] =
-    useState(false);
+  const { collapsed, setCollapsed } = useSidebar();
 
   return (
     <aside
       className={`
-        h-min-screen
-        self-stretch
-        sticky
+        h-screen
+        fixed
+        left-0
         top-0
+        bottom-0
         bg-slate-950
         border-r
         border-slate-800
@@ -78,6 +77,8 @@ export default function Sidebar() {
         duration-300
         flex
         flex-col
+        overflow-y-auto
+        z-40
         ${
           collapsed
             ? "w-20"

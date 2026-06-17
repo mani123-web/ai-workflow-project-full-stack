@@ -85,8 +85,8 @@ export default function PromptBuilder({ promptId, onSaved }: Props) {
     <div className="bg-white p-6">
       <div className="max-w-4xl mx-auto">
         <div className="bg-white/80 backdrop-blur-sm border border-slate-200 rounded-3xl shadow-xl overflow-hidden">
-          <div className="border-b border-slate-200 bg-linear-to-r from-slate-900 to-slate-700 px-8 py-6">
-            <h1 className="text-3xl p-2 font-bold text-black">
+          <div className="border-b border-slate-200 bg-sky-100 px-8 py-6">
+            <h1 className="text-3xl p-2 font-bold text-blue">
               Prompt Builder
             </h1>
           </div>

@@ -53,7 +53,7 @@ export default function FormCard({ form }: Props) {
        
         <Link
   href={`/dashboard/forms/${form._id}/responses`}
-  className="px-3 py-2 bg-purple-600 text-black border-3 border-black rounded-lg"
+  className="px-3 py-2 bg-purple-200 text-black border-3 border-black rounded-lg"
 >
   Responses
 </Link>

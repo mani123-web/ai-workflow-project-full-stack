@@ -51,7 +51,7 @@ export default function NodePalette() {
   const filtered = search.trim().toLowerCase();
 
   return (
-    <div className="w-40 h-full bg-white border-r border-gray-200 flex flex-col overflow-hidden">
+    <div className="w-42 h-full bg-white border-r border-gray-200 flex flex-col overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
         <span className="text-sm font-semibold text-gray-800">Palette</span>

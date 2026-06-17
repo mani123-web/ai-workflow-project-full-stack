@@ -275,7 +275,7 @@ return (
         </ReactFlow>
       </div>
       {selectedNode && (
-   <aside className="hidden w-40 shrink-0 md:block relative">
+   <aside className="hidden w-46 shrink-0 md:block relative">
 
   {selectedNode && (
     <button

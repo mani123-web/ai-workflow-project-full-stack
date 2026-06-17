@@ -1,5 +1,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { connectDB } from "@/lib/mongodb";
+import Workflow from "@/models/Workflow";
+import WorkflowExecution from "@/models/WorkflowExecution";
+import UploadedFile from "@/models/UploadedFile";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -11,19 +15,18 @@ export default async function DashboardPage() {
       .join("")
       .toUpperCase() ?? "U";
 
+  await connectDB();
+  const userId = session?.user?.id ?? "";
+  const [workflowCount, executionCount, fileCount] = await Promise.all([
+    Workflow.countDocuments({ userId }),
+    WorkflowExecution.countDocuments({ userId }),
+    UploadedFile.countDocuments({ userId }),
+  ]);
+
   const stats = [
-    {
-      label: "Total Workflows",
-      value: 0,
-    },
-    {
-      label: "Executions",
-      value: 0,
-    },
-    {
-      label: "Files",
-      value: 0,
-    },
+    { label: "Total Workflows", value: workflowCount },
+    { label: "Executions", value: executionCount },
+    { label: "Files", value: fileCount },
   ];
 
   return (

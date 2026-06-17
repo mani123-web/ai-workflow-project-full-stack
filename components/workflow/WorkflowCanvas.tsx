@@ -28,6 +28,7 @@ export default function WorkflowCanvas({
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [workflowType, setWorkflowType] = useState<"form" | "ai" | "hybrid">("hybrid");
   //node delete edge delete if wrong drag and drop 
   const onNodesDelete = useCallback((deletedNodes: Node[]) => {
   setNodes((nds) =>
@@ -138,8 +139,21 @@ const loadWorkflow = useCallback(
     alert("Please add at least one node before saving.");
     return;
   }
-    const name = prompt("name of workflow:"); 
+    const name = prompt("Name of workflow:"); 
   if (!name) return;
+  
+    if (name.length < 3 || name.length > 100) {
+      alert("Workflow name must be between 3 and 100 characters.");
+      return;
+    }
+  
+    const type = prompt("Select workflow type:\n- form\n- ai\n- hybrid", "hybrid")?.toLowerCase();
+    if (!type || !["form", "ai", "hybrid"].includes(type)) {
+      alert("Invalid type. Please select form, ai, or hybrid.");
+      return;
+    }
+    setWorkflowType(type as "form" | "ai" | "hybrid");
+  
     try {
       const res =
         await fetch(
@@ -154,8 +168,7 @@ const loadWorkflow = useCallback(
             body: JSON.stringify({
               name,
 
-              type:
-                "hybrid",
+              type,
 
               nodes,
 
@@ -174,6 +187,10 @@ const loadWorkflow = useCallback(
       ) {
         alert(
           "Workflow Saved"
+        );
+      } else {
+        alert(
+          `Save Failed: ${result.message || "Unknown error"}`
         );
       }
     } catch(err:any) {

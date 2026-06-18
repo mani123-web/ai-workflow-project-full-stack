@@ -137,8 +137,7 @@ export default function FormBuilder({ formId }: Props) {
   );
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#F4F5F7]">
-
+    <div className="flex flex-col h-[calc(100vh-8rem)] min-h-0 overflow-hidden bg-[#F4F5F7]">
     {/* ── Top Bar ── */}
 <header className="flex-shrink-0 bg-white border-b border-gray-200 px-6 h-14 flex items-center gap-4 z-20">
 

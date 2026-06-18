@@ -10,7 +10,7 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="flex">
+      <div className="flex h-screen">
         <Sidebar />
         <DashboardContent>{children}</DashboardContent>
       </div>

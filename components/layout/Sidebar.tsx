@@ -65,11 +65,10 @@ export default function Sidebar() {
   return (
     <aside
       className={`
-        min-h-screen
+        h-screen
         fixed
         left-0
         top-0
-        bottom-0
         bg-slate-950
         border-r
         border-slate-800

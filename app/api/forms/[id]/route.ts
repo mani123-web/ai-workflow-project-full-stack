@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse }
 from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { connectDB } from "@/lib/mongodb";
+import User from "@/models/User";
 
 import { FormService }
 from "@/services/form/form.service";
@@ -39,6 +43,24 @@ export async function PUT(
   }
 ) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+    
+    await connectDB();
+    
+    // Check if user is admin using email instead of ID
+    const user = await User.findOne({ email: session.user.email });
+    if (user?.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 }
+      );
+    }
 
     const { id } =
       await params;
@@ -82,6 +104,25 @@ export async function DELETE(
   }
 ) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+    
+    await connectDB();
+    
+    // Check if user is admin using email instead of ID
+    const user = await User.findOne({ email: session.user.email });
+    if (user?.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 }
+      );
+    }
+    
     const { id } =
       await params;
 

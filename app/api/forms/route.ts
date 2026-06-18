@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { FormService }
   from "@/services/form/form.service";
+import User from "@/models/User";
 
 export async function POST(
   request: NextRequest
@@ -17,10 +18,21 @@ export async function POST(
         { status: 401 }
       );
     }
-     await connectDB();
+    
+    await connectDB();
+    
+    // Check if user is admin using email instead of ID
+    const user = await User.findOne({ email: session.user.email });
+    if (user?.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 }
+      );
+    }
+    
     const body =
       await request.json();
- const userId = session?.user?.id 
+ const userId = user._id.toString(); // Use the database user ID
     const form =
       await FormService.createForm(
         body,

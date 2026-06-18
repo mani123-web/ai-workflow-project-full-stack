@@ -1,17 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
 import FormPreview from "./FormPreview";
 import FieldProperties from "./DynamicField";
-import AccessDenied from "@/components/shared/AccessDenied";
 
 interface Props {
   formId?: string;
 }
 
 export default function FormBuilder({ formId }: Props) {
-  const { data: session } = useSession();
   const [selectedField, setSelectedField] = useState<number | null>(null);
   const [showPalette, setShowPalette] = useState(false);
   const [formName, setFormName] = useState("");
@@ -25,14 +22,6 @@ export default function FormBuilder({ formId }: Props) {
     validation: { minLength: number; maxLength: number };
   }[]>([]);
   const [showPreview, setShowPreview] = useState(false);
-
-  // Check if user is admin
-  const isAdmin = session?.user?.role === 'admin';
-
-  // If not admin, show access denied
-  if (!isAdmin) {
-    return <AccessDenied message="You don't have access to create forms" />;
-  }
 
   const emptyField = (type: string) => ({
     type,
@@ -77,8 +66,13 @@ export default function FormBuilder({ formId }: Props) {
         body: JSON.stringify(payload),
       });
       const result = await res.json();
-      if (result.success) alert(formId ? "Form Updated" : "Form Saved");
-    } catch {
+      if (result.success) {
+        alert(formId ? "Form Updated" : "Form Saved");
+      } else {
+        alert(`Error: ${result.message || 'Failed to save form'}`);
+      }
+    } catch (error) {
+      console.error('Save error:', error);
       alert("Save Failed");
     }
   };

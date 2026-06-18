@@ -1,10 +1,14 @@
 import { z } from "zod";
 export const formFieldSchema = z.object({
   type: z.string(),
-  label: z.string().min(1),
+  label: z.string(),
   placeholder: z.string().optional(),
   required: z.boolean(),
   options: z.array(z.string()).optional(),
+  validation: z.object({
+    minLength: z.number().optional(),
+    maxLength: z.number().optional(),
+  }).optional(),
 });
 export const createFormSchema = z.object({
   name: z.string().min(2),

@@ -18,6 +18,14 @@ export class FormRepository {
     });
   }
 
+  static async findAllPublic() {
+    await connectDB();
+
+    return Form.find({}).sort({
+      createdAt: -1,
+    });
+  }
+
   static async findById(id: string) {
     await connectDB();
 

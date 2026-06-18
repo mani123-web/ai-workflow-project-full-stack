@@ -15,7 +15,7 @@ export default function NodeConfigPanel({
   const [forms, setForms] = useState([]);
   const [prompts, setPrompts] = useState<any[]>([]);
   useEffect(() => {
-    fetch("/api/forms")
+    fetch("/api/forms/all")
       .then((res) => res.json())
       .then((data) => {
         setForms(data.data || []);

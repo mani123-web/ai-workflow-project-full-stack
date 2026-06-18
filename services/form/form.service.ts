@@ -29,6 +29,10 @@ export class FormService {
     );
   }
 
+  static async getAllForms() {
+    return FormRepository.findAllPublic();
+  }
+
   static async getFormById(
     id: string
   ) {

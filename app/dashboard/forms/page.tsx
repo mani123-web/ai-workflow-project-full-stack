@@ -11,12 +11,13 @@ export default async function FormsPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/login");
 
-  // Get user from database to check role using email instead of id
+  // Get user from database to check role using email
   await connectDB();
   const user = await User.findOne({ email: session.user.email });
   const isAdmin = user?.role === 'admin';
 
-  const rawForms = await Form.find({ userId: session.user.id }).sort({ createdAt: -1 }).lean();
+  // Show ALL forms, not just user's forms
+  const rawForms = await Form.find({}).sort({ createdAt: -1 }).lean();
   const forms = JSON.parse(JSON.stringify(rawForms));
 
   return (
@@ -32,6 +33,7 @@ export default async function FormsPage() {
         <FormCard
           key={form._id}
           form={form}
+          isAdmin={isAdmin}
         />
       ))}
     </div>

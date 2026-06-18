@@ -93,6 +93,10 @@ export default function WorkflowsDataTable({ workflows }: Props) {
     router.push(`/dashboard/workflows/${workflow._id}`);
   };
 
+  const handleExecute = (workflow: any) => {
+    router.push(`/dashboard/workflows/${workflow._id}/execute`);
+  };
+
   const actions: ActionButton[] = [
     {
       icon: "edit",
@@ -108,6 +112,11 @@ export default function WorkflowsDataTable({ workflows }: Props) {
       icon: "view",
       label: "Open",
       onClick: handleView,
+    },
+    {
+      icon: "execute",
+      label: "Run Workflow",
+      onClick: handleExecute,
     }
   ];
 

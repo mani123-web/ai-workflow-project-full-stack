@@ -72,7 +72,12 @@ export default function FormBuilder({ formId }: Props) {
       const result = await res.json();
       if (result.success) {
         alert(formId ? "Form Updated" : "Form Saved");
-        router.push("/dashboard/forms/builder");
+        // Clear form after successful save (only for new forms)
+        if (!formId) {
+          resetForm();
+        } else {
+          router.push("/dashboard/forms");
+        }
       } else {
         alert(`Error: ${result.message || 'Failed to save form'}`);
       }
@@ -80,6 +85,13 @@ export default function FormBuilder({ formId }: Props) {
       console.error('Save error:', error);
       alert("Save Failed");
     }
+  };
+
+  const resetForm = () => {
+    setFormName("");
+    setDescription("");
+    setFields([]);
+    setSelectedField(null);
   };
 
   const loadForm = async (id: string) => {

@@ -225,7 +225,12 @@ const loadWorkflow = useCallback(
         alert(
           "Workflow Saved"
         );
-        router.push("/dashboard/workflows/builder"); 
+        // Clear canvas after successful save (only for new workflows)
+        if (!workflowId) {
+          resetCanvas();
+        } else {
+          router.push("/dashboard/workflows");
+        }
       } else {
         alert(
           `Save Failed: ${result.message || "Unknown error"}`
@@ -237,6 +242,13 @@ const loadWorkflow = useCallback(
       );
       alert(err.message);
     }
+  };
+
+  const resetCanvas = () => {
+    setNodes([]);
+    setEdges([]);
+    setSelectedNode(null);
+    setWorkflowType("hybrid");
   };
 const updateNodeData = (
   nodeId: string,

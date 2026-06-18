@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MagnifyingGlassIcon, PencilIcon, TrashIcon, EyeIcon } from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, PencilIcon, TrashIcon, EyeIcon, PlayIcon } from "@heroicons/react/24/outline";
 
 export interface Column {
   key: string;
@@ -24,6 +24,7 @@ interface DataTableProps {
   title?: string;
   createButton?: React.ReactNode;
   itemsPerPage?: number;
+  onBulkDelete?: (ids: string[]) => void;
 }
 
 export default function DataTable({
@@ -33,10 +34,12 @@ export default function DataTable({
   searchPlaceholder = "Search",
   title,
   createButton,
-  itemsPerPage = 7
+  itemsPerPage = 7,
+  onBulkDelete
 }: DataTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
 
   // Filter data based on search term
   const filteredData = data.filter(item =>
@@ -51,6 +54,21 @@ export default function DataTable({
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
+  const handleItemSelect = (itemId: string, checked: boolean) => {
+    if (checked) {
+      setSelectedItems(prev => [...prev, itemId]);
+    } else {
+      setSelectedItems(prev => prev.filter(id => id !== itemId));
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedItems.length > 0 && onBulkDelete) {
+      onBulkDelete(selectedItems);
+      setSelectedItems([]);
+    }
+  };
+
   const getIcon = (iconType: string) => {
     switch (iconType) {
       case "edit":
@@ -59,6 +77,8 @@ export default function DataTable({
         return <TrashIcon className="w-4 h-4" />;
       case "view":
         return <EyeIcon className="w-4 h-4" />;
+      case "execute":
+        return <PlayIcon className="w-4 h-4" />;
       default:
         return <EyeIcon className="w-4 h-4" />;
     }
@@ -98,9 +118,15 @@ export default function DataTable({
             className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-green-500 focus:border-green-500"
           />
         </div>
-        <button className="ml-4 p-2 text-gray-400 hover:text-gray-600">
-          <TrashIcon className="h-5 w-5" />
-        </button>
+        {selectedItems.length > 0 && (
+          <button 
+            onClick={handleBulkDelete}
+            className="ml-4 p-2 text-red-500 hover:text-red-700 transition-colors"
+            title="Delete selected items"
+          >
+            <TrashIcon className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       {/* Table */}
@@ -109,10 +135,7 @@ export default function DataTable({
           <thead className="bg-gray-50">
             <tr>
               <th className="w-12 px-6 py-3">
-                <input
-                  type="checkbox"
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500"
-                />
+                {/* Header checkbox removed as requested */}
               </th>
               {columns.map((column) => (
                 <th
@@ -135,6 +158,8 @@ export default function DataTable({
                 <td className="px-6 py-4">
                   <input
                     type="checkbox"
+                    checked={selectedItems.includes(item._id || item.id)}
+                    onChange={(e) => handleItemSelect(item._id || item.id, e.target.checked)}
                     className="rounded border-gray-300 text-green-600 focus:ring-green-500"
                   />
                 </td>

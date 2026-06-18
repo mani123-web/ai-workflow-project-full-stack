@@ -63,7 +63,36 @@ export default function PromptsDataTable() {
     loadPrompts();
   };
 
+  const handleBulkDelete = async (ids: string[]) => {
+    const confirmed = window.confirm(`Delete ${ids.length} prompt(s)?`);
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch('/api/prompts', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids }),
+      });
+
+      const result = await res.json();
+      if (result.success) {
+        loadPrompts();
+      } else {
+        alert(result.message || 'Delete failed');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Delete failed');
+    }
+  };
+
   const handleEdit = (prompt: any) => {
+    router.push(`/dashboard/prompts/${prompt._id}`);
+  };
+
+  const handleView = (prompt: any) => {
     router.push(`/dashboard/prompts/${prompt._id}`);
   };
 
@@ -84,6 +113,11 @@ export default function PromptsDataTable() {
     },
     {
       icon: "view",
+      label: "View",
+      onClick: handleView,
+    },
+    {
+      icon: "execute",
       label: "Execute",
       onClick: handleExecute,
     }
@@ -98,6 +132,7 @@ export default function PromptsDataTable() {
       title="Saved Prompts"
       createButton={<CreatePromptButton />}
       itemsPerPage={7}
+      onBulkDelete={handleBulkDelete}
     />
   );
 }

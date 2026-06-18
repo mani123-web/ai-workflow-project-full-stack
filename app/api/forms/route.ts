@@ -92,3 +92,55 @@ const userId = session?.user?.id
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    await connectDB();
+    
+    // Check if user is admin
+    const user = await User.findOne({ email: session.user.email });
+    if (user?.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const { ids } = body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "Invalid form IDs" },
+        { status: 400 }
+      );
+    }
+
+    const userId = user._id.toString();
+    await FormService.deleteForms(ids, userId);
+
+    return NextResponse.json({
+      success: true,
+      message: "Forms deleted successfully",
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error?.message || "Failed to delete forms",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}

@@ -65,6 +65,36 @@ export default function FormsDataTable({ forms, isAdmin }: Props) {
     }
   };
 
+  const handleBulkDelete = async (ids: string[]) => {
+    if (!isAdmin) {
+      alert("You don't have access to delete forms. Only admin users can delete forms.");
+      return;
+    }
+
+    const confirmed = window.confirm(`Delete ${ids.length} form(s)?`);
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch('/api/forms', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids }),
+      });
+
+      const result = await res.json();
+      if (result.success) {
+        router.refresh();
+      } else {
+        alert(result.message || 'Delete failed');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Delete failed');
+    }
+  };
+
   const handleEdit = (form: any) => {
     if (!isAdmin) {
       alert("You don't have access to edit forms. Only admin users can edit forms.");
@@ -104,6 +134,7 @@ export default function FormsDataTable({ forms, isAdmin }: Props) {
       title="Form Templates"
       createButton={<CreateFormButton isAdmin={isAdmin} />}
       itemsPerPage={7}
+      onBulkDelete={isAdmin ? handleBulkDelete : undefined}
     />
   );
 }

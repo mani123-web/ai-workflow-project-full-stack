@@ -56,6 +56,16 @@ export class PromptService {
     );
   }
 
+  async deletePrompts(
+    ids: string[],
+    userId: string
+  ) {
+    return await this.promptRepository.deleteMany(
+      ids,
+      userId
+    );
+  }
+
   extractVariables(
     content: string
   ) {

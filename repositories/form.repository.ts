@@ -45,4 +45,13 @@ export class FormRepository {
 
     return Form.findByIdAndDelete(id);
   }
+
+  static async deleteMany(ids: string[], userId: string) {
+    await connectDB();
+
+    return Form.deleteMany({
+      _id: { $in: ids },
+      userId,
+    });
+  }
 }

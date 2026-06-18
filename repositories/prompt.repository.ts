@@ -49,4 +49,11 @@ export class PromptRepository {
       id
     );
   }
+
+  async deleteMany(ids: string[], userId: string) {
+    return await PromptTemplate.deleteMany({
+      _id: { $in: ids },
+      userId,
+    });
+  }
 }

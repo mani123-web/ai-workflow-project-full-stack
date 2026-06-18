@@ -60,6 +60,31 @@ export default function WorkflowsDataTable({ workflows }: Props) {
     }
   };
 
+  const handleBulkDelete = async (ids: string[]) => {
+    const confirmed = window.confirm(`Delete ${ids.length} workflow(s)?`);
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch('/api/workflows', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids }),
+      });
+
+      const result = await res.json();
+      if (result.success) {
+        router.refresh();
+      } else {
+        alert(result.message || 'Delete failed');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Delete failed');
+    }
+  };
+
   const handleEdit = (workflow: any) => {
     router.push(`/dashboard/workflows/${workflow._id}`);
   };
@@ -95,6 +120,7 @@ export default function WorkflowsDataTable({ workflows }: Props) {
       title="Workflows"
       createButton={<CreateWorkflowButton />}
       itemsPerPage={7}
+      onBulkDelete={handleBulkDelete}
     />
   );
 }

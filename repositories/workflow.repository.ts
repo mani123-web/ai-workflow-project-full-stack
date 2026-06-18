@@ -33,4 +33,11 @@ export class WorkflowRepository {
   async delete(id: string) {
     return Workflow.findByIdAndDelete(id);
   }
+
+  async deleteMany(ids: string[], userId: string) {
+    return Workflow.deleteMany({
+      _id: { $in: ids },
+      userId,
+    });
+  }
 }

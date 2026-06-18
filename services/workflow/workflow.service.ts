@@ -24,4 +24,8 @@ export class WorkflowService {
   async deleteWorkflow(id: string) {
     return repository.delete(id);
   }
+
+  async deleteWorkflows(ids: string[], userId: string) {
+    return repository.deleteMany(ids, userId);
+  }
 }

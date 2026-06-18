@@ -63,4 +63,14 @@ export class FormService {
       id
     );
   }
+
+  static async deleteForms(
+    ids: string[],
+    userId: string
+  ) {
+    return FormRepository.deleteMany(
+      ids,
+      userId
+    );
+  }
 }

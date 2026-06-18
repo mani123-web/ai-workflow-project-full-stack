@@ -123,6 +123,58 @@ export async function POST(
   }
 }
 
+export async function DELETE(request: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized",
+        },
+        {
+          status: 401,
+        }
+      );
+    }
+
+    await connectDB();
+
+    const body = await request.json();
+    const { ids } = body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid workflow IDs",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    await workflowService.deleteWorkflows(ids, session.user.id);
+
+    return NextResponse.json({
+      success: true,
+      message: "Workflows deleted successfully",
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error?.message || "Failed to delete workflows",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}
+
 
 
 //thunderclient api testing only --------------------hardcode with id----------------

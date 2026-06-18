@@ -3,9 +3,8 @@ import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import Form from "@/models/Form";
 import User from "@/models/User";
-import FormCard from "./FormCard";
-import CreateFormButton from "@/components/forms/CreateFormButton";
 import { redirect } from "next/navigation";
+import FormsDataTable from "./FormsDataTable";
 
 export default async function FormsPage() {
   const session = await getServerSession(authOptions);
@@ -21,21 +20,8 @@ export default async function FormsPage() {
   const forms = JSON.parse(JSON.stringify(rawForms));
 
   return (
-    <div className="p-6 space-y-4 min-h-screen ">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">
-          Forms
-        </h1>
-        <CreateFormButton isAdmin={isAdmin} />
-      </div>
-
-      {forms.map((form: any) => (
-        <FormCard
-          key={form._id}
-          form={form}
-          isAdmin={isAdmin}
-        />
-      ))}
+    <div className="p-6 min-h-screen">
+      <FormsDataTable forms={forms} isAdmin={isAdmin} />
     </div>
   );
 }

@@ -116,6 +116,11 @@ const loadWorkflow = useCallback(
           result.data
             .edges || []
         );
+        
+        // Set the workflow type when loading existing workflow
+        if (result.data.type) {
+          setWorkflowType(result.data.type);
+        }
       }
     } catch (
       error
@@ -139,6 +144,38 @@ const loadWorkflow = useCallback(
     alert("Please add at least one node before saving.");
     return;
   }
+    
+    // If workflowId exists, we're editing an existing workflow
+    if (workflowId) {
+      // Update existing workflow
+      try {
+        const res = await fetch(`/api/workflows/${workflowId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            nodes,
+            edges,
+          }),
+        });
+
+        const result = await res.json();
+        
+        if (result.success) {
+          alert("Workflow Updated Successfully!");
+          // Stay on the current page after update
+        } else {
+          alert(`Update Failed: ${result.message || "Unknown error"}`);
+        }
+      } catch (err: any) {
+        alert("Update Failed");
+        console.error(err);
+      }
+      return;
+    }
+    
+    // Creating new workflow
     const name = prompt("Name of workflow:"); 
   if (!name) return;
   
@@ -252,7 +289,7 @@ return (
           onClick={saveWorkflow}
           className="px-4 py-2 bg-slate-700 text-white rounded-lg"
         >
-          Save Workflow
+          {workflowId ? "Update Workflow" : "Save Workflow"}
         </button>
       </div>
     </div>

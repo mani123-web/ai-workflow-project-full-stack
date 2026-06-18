@@ -44,7 +44,7 @@ export default function PromptsDataTable() {
     },
     {
       key: "variables",
-      label: "WORKFLOW TYPE",
+      label: "PROMPT VARIABLES",
       render: (value) => (
         <div className="text-sm text-gray-500">
           {value?.join(", ") || "No variables"}

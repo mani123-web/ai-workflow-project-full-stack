@@ -35,9 +35,9 @@ export default function FormsDataTable({ forms, isAdmin }: Props) {
     },
     {
       key: "description",
-      label: "WORKFLOW TYPE",
+      label: "FORM TYPE",
       render: (value) => (
-        <div className="text-sm text-gray-500">{value || "General"}</div>
+        <div className="text-sm text-gray-500">{value || "__"}</div>
       )
     },
   ];

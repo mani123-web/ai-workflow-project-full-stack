@@ -21,7 +21,7 @@ export default async function FormsPage() {
   const forms = JSON.parse(JSON.stringify(rawForms));
 
   return (
-    <div className="p-6 space-y-4 min-h-screen bg-sky-50">
+    <div className="p-6 space-y-4 min-h-screen ">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">
           Forms

@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import Workflow from "@/models/Workflow";
 import WorkflowList from "./WorkflowList";
 import { redirect } from "next/navigation";
+import CreateWorkflowButton from "@/components/workflow/CreateWorkflowButton";
 
 export default async function WorkflowsPage() {
   const session = await getServerSession(authOptions);
@@ -19,11 +20,13 @@ export default async function WorkflowsPage() {
       .lean();
 
   return (
-    <div className="min-h-screen space-y-3 m-2 p-5 bg-sky-50">
-      <h1 className="text-2xl font-bold">
-        Workflows
-      </h1>
-
+    <div className="min-h-screen space-y-3 m-2 p-5 ">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-bold truncate pr-4">
+          Workflows
+        </h1>
+        <CreateWorkflowButton />
+      </div>
       <WorkflowList
         workflows={JSON.parse(
           JSON.stringify(

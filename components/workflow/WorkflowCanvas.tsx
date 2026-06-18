@@ -188,6 +188,7 @@ const loadWorkflow = useCallback(
         alert(
           "Workflow Saved"
         );
+        router.push("/dashboard/workflows/builder"); 
       } else {
         alert(
           `Save Failed: ${result.message || "Unknown error"}`

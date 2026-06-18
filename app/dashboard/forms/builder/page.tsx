@@ -25,10 +25,7 @@ export default async function FormBuilderPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <h1 className="text-2xl font-bold m-2 p-3">
-        Form Builder
-      </h1>
+    <div className="h-screen">
       <FormBuilder />
     </div>
   );

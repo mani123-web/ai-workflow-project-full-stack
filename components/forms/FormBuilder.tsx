@@ -3,12 +3,16 @@
 import { useState, useEffect } from "react";
 import FormPreview from "./FormPreview";
 import FieldProperties from "./DynamicField";
+import { useRouter } from "next/navigation";
+
 
 interface Props {
   formId?: string;
 }
 
 export default function FormBuilder({ formId }: Props) {
+  const router = useRouter();
+
   const [selectedField, setSelectedField] = useState<number | null>(null);
   const [showPalette, setShowPalette] = useState(false);
   const [formName, setFormName] = useState("");
@@ -68,6 +72,7 @@ export default function FormBuilder({ formId }: Props) {
       const result = await res.json();
       if (result.success) {
         alert(formId ? "Form Updated" : "Form Saved");
+        router.push("/dashboard/forms/builder");
       } else {
         alert(`Error: ${result.message || 'Failed to save form'}`);
       }
@@ -137,7 +142,7 @@ export default function FormBuilder({ formId }: Props) {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)] min-h-0 overflow-hidden bg-[#F4F5F7]">
+    <div className="flex flex-col h-screen min-h-0 overflow-hidden bg-[#F4F5F7]">
     {/* ── Top Bar ── */}
 <header className="flex-shrink-0 bg-white border-b border-gray-200 px-6 h-14 flex items-center gap-4 z-20">
 
@@ -148,6 +153,11 @@ export default function FormBuilder({ formId }: Props) {
   >
     ☰ Fields
   </button>
+
+  {/* Form Builder title */}
+  <h1 className="text-lg font-semibold text-gray-800">
+    Form Builder
+  </h1>
 
   <div className="flex-1" />
 

@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
+import { getUserRole } from "@/lib/admin";
 
 export const authOptions: AuthOptions = {
   session: {
@@ -50,6 +51,7 @@ export const authOptions: AuthOptions = {
           name: user.name,
           email: user.email,
           image: user.image || "",
+          role: user.role,
         };
       },
     }),
@@ -86,39 +88,48 @@ export const authOptions: AuthOptions = {
             name: user.name || "Unknown User",
             email: user.email,
             image: user.image || "",
-            provider: account.provider as
-              | "google"
-              | "github",
+            provider: account.provider as "google" | "github",
             emailVerified: true,
+            role: getUserRole(user.email!),
           });
+        } else {
+          await User.updateOne(
+            { email: user.email },
+            {
+              name: user.name,
+              image: user.image || existingUser.image,
+              provider: account.provider,
+              role: getUserRole(user.email!),
+            }
+          );
         }
-        else {
- await User.updateOne(
-  { email: user.email },
-  {
-    name: user.name,
-    image: user.image || existingUser.image,
-    provider: account.provider,
-  }
-);
-}
       }
 
       return true;
     },
 
-    async jwt({ token, user,account ,trigger,session}) {
+    async jwt({ token, user, account, trigger, session }) {
       if (user) {
         token.id = String(user.id);
-          token.name = user.name;
-    token.email = user.email;
-    token.picture = user.image;
-    token.provider = account?.provider;
+        token.name = user.name;
+        token.email = user.email;
+        token.picture = user.image;
+        token.provider = account?.provider;
+        
+        // Get role from database using email instead of id
+        try {
+          await connectDB();
+          const dbUser = await User.findOne({ email: user.email });
+          token.role = dbUser?.role || 'user';
+        } catch (error) {
+          console.error('Error fetching user role:', error);
+          token.role = 'user';
+        }
       }
       if (trigger === "update" && session) {
-    if (session.name) token.name = session.name;
-    if (session.image) token.picture = session.image;
-  }
+        if (session.name) token.name = session.name;
+        if (session.image) token.picture = session.image;
+      }
 
       return token;
     },
@@ -130,6 +141,7 @@ export const authOptions: AuthOptions = {
     session.user.email = token.email as string;
     session.user.image = token.picture as string;
        session.user.provider = token.provider as any;
+       session.user.role = token.role as string;
   }
       return session;
     },

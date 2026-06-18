@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import { registerSchema } from "@/schemas/auth.schema";
+import { getUserRole } from "@/lib/admin";
 
 export async function POST(req: Request) {
   try {
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
       email,
       password: hashedPassword,
       provider: "credentials",
+      role: getUserRole(email),
     });
 
     return NextResponse.json({

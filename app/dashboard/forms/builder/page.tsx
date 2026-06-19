@@ -17,7 +17,7 @@ export default async function FormBuilderPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen p-6">
+      <div className="min-h-full p-6">
         <h1 className="text-2xl font-bold mb-6">Form Builder</h1>
         <AccessDenied message="You don't have access to create forms" />
       </div>
@@ -25,7 +25,7 @@ export default async function FormBuilderPage() {
   }
 
   return (
-    <div className="h-screen">
+    <div className="h-full">
       <FormBuilder />
     </div>
   );

@@ -24,7 +24,7 @@ export default async function FormEditor({
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-sky-50 p-6">
+      <div className="min-h-full bg-sky-50 p-6">
         <h1 className="text-2xl font-bold mb-6">Edit Form</h1>
         <AccessDenied message="You don't have access to edit forms. Only admin users can edit forms." />
       </div>

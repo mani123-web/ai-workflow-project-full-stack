@@ -124,8 +124,8 @@ export default function PromptExecutor({
     );
   }
 
- return (
-  <div className="min-h-screen  py-10 px-4">
+  return (
+  <div className="min-h-full  py-10 px-4">
     <div className="max-w-5xl mx-auto space-y-6">
 
       {/* Header */}

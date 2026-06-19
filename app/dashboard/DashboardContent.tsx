@@ -27,9 +27,11 @@ export default function DashboardContent({ children }: { children: ReactNode }) 
   return (
     <div className={`
       flex-1 
+      min-w-0
       flex 
       flex-col 
-      min-h-screen 
+      h-screen 
+      overflow-hidden
       transition-all 
       duration-300
       md:ml-16
@@ -41,7 +43,7 @@ export default function DashboardContent({ children }: { children: ReactNode }) 
       }
     `}>
       <Header />
-      <main className={`flex-1 ${
+      <main className={`flex-1 overflow-y-auto ${
         isFullWidthPage 
           ? "bg-gray-50" 
           : "bg-gray-50 p-4 md:p-6"

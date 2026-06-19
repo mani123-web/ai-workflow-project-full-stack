@@ -283,7 +283,7 @@ const updateNodeData = (
 };
 
 return (
-  <div className="flex flex-col h-screen bg-slate-100">
+  <div className="flex flex-col h-full bg-slate-100">
 
     {/* Header */}
     <div className="flex items-center justify-end p-2 bg-white border-b">

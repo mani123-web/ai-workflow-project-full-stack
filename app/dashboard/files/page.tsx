@@ -10,7 +10,7 @@ export default function FilesPage() {
     useState(0);
 
   return (
-    <div className="space-y-6 bg-sky-50 min-h-screen p-5 ">
+    <div className="space-y-6 bg-sky-50 min-h-full p-5 ">
       <FileUploader
         onUploadSuccess={() =>
           setRefreshKey(

@@ -4,7 +4,7 @@ import FileUploadNode from "./nodes/FileUploadNode";
 import ConditionNode from "./nodes/ConditionNode";
 import WebhookNode from "./nodes/WebhookNode";
 import FormInputNode from "./nodes/FormInputNode";
-import PromptNode from "./nodes/PromptNode";
+import PromptNode from "./nodes/promptNode";
 import GeneratePDFNode from "./nodes/GeneratePDFNode";
 import EmailNode from "./nodes/EmailNode";
 

@@ -11,7 +11,7 @@ export default async function EditPromptPage({
     await params;
 
   return (
-    <div className="p-6">
+    <div className="h-full overflow-y-auto p-6">
       <PromptBuilder
         promptId={id}
       />

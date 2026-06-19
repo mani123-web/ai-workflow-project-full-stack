@@ -10,7 +10,7 @@ export default function PromptsBuilderPage() {
   ] = useState(0);
 
   return (
-    <div className="min-h-full p-2 m-2  ">
+    <div className="h-full overflow-y-auto p-2">
 
       <PromptBuilder
         onSaved={() =>

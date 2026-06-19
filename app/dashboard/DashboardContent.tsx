@@ -43,10 +43,10 @@ export default function DashboardContent({ children }: { children: ReactNode }) 
       }
     `}>
       <Header />
-      <main className={`flex-1 overflow-y-auto ${
+      <main className={`flex-1 ${
         isFullWidthPage 
-          ? "bg-gray-50" 
-          : "bg-gray-50 p-4 md:p-6"
+          ? "bg-gray-50 flex flex-col overflow-hidden" 
+          : "bg-gray-50 p-4 md:p-6 overflow-y-auto"
       }`}>
         {isFullWidthPage ? (
           children

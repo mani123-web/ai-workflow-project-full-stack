@@ -72,15 +72,15 @@ export default function DataTable({
   const getIcon = (iconType: string) => {
     switch (iconType) {
       case "edit":
-        return <PencilIcon className="w-4 h-4" />;
+        return <PencilIcon className="w-5 h-5" />;
       case "delete":
-        return <TrashIcon className="w-4 h-4" />;
+        return <TrashIcon className="w-5 h-5" />;
       case "view":
-        return <EyeIcon className="w-4 h-4" />;
+        return <EyeIcon className="w-5 h-5" />;
       case "execute":
-        return <PlayIcon className="w-4 h-4" />;
+        return <PlayIcon className="w-5 h-5" />;
       default:
-        return <EyeIcon className="w-4 h-4" />;
+        return <EyeIcon className="w-5 h-5" />;
     }
   };
 
@@ -135,7 +135,7 @@ export default function DataTable({
       <div className="overflow-x-auto border border-gray-200 rounded-lg">
         <div className="max-h-[70vh] overflow-y-auto">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50 sticky top-0">
+            <thead className="bg-gray-200 sticky top-0">
               <tr>
                 <th className="w-8 sm:w-12 px-3 sm:px-6 py-3">
                   {/* Header checkbox removed as requested */}

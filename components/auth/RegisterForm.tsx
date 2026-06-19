@@ -89,10 +89,10 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-sky-50">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg border">
+    <div className="min-h-screen flex items-center justify-center bg-sky-50 p-4">
+      <div className="w-full max-w-sm sm:max-w-md bg-white p-6 sm:p-8 rounded-2xl shadow-lg border">
 
-        <h2 className="text-2xl font-bold text-center mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-center mb-4 sm:mb-6">
           Create Account
         </h2>
 
@@ -103,7 +103,7 @@ export default function RegisterForm() {
               callbackUrl: "/dashboard",
             })
           }
-          className="w-full mb-3 py-2 border rounded-lg hover:bg-gray-200 "
+          className="w-full mb-3 py-2.5 sm:py-3 text-sm border rounded-lg hover:bg-gray-200 transition-colors"
         >
           Continue with Google
         </button>
@@ -115,14 +115,14 @@ export default function RegisterForm() {
               callbackUrl: "/dashboard",
             })
           }
-          className="w-full mb-4 py-2 border rounded-lg hover:bg-gray-200 "
+          className="w-full mb-4 py-2.5 sm:py-3 text-sm border rounded-lg hover:bg-gray-200 transition-colors"
         >
           Continue with GitHub
         </button>
 
         <div className="flex items-center gap-2 mb-4">
           <hr className="flex-1" />
-          <span className="text-sm">
+          <span className="text-sm text-gray-500">
             OR
           </span>
           <hr className="flex-1" />
@@ -137,11 +137,11 @@ export default function RegisterForm() {
             )
           }
           placeholder="Full Name"
-          className="w-full mb-2 p-3 border rounded-lg"
+          className="w-full mb-2 p-2.5 sm:p-3 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         {fieldErrors.name && (
-          <p className="text-red-500 text-sm mb-2">
+          <p className="text-red-500 text-xs sm:text-sm mb-2">
             {fieldErrors.name}
           </p>
         )}
@@ -155,11 +155,11 @@ export default function RegisterForm() {
             )
           }
           placeholder="Email"
-          className="w-full mb-2 p-3 border rounded-lg"
+          className="w-full mb-2 p-2.5 sm:p-3 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         {fieldErrors.email && (
-          <p className="text-red-500 text-sm mb-2">
+          <p className="text-red-500 text-xs sm:text-sm mb-2">
             {fieldErrors.email}
           </p>
         )}
@@ -174,11 +174,11 @@ export default function RegisterForm() {
             )
           }
           placeholder="Password"
-          className="w-full mb-2 p-3 border rounded-lg"
+          className="w-full mb-2 p-2.5 sm:p-3 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         {fieldErrors.password && (
-          <p className="text-red-500 text-sm mb-2">
+          <p className="text-red-500 text-xs sm:text-sm mb-2">
             {fieldErrors.password}
           </p>
         )}
@@ -186,20 +186,20 @@ export default function RegisterForm() {
         <button
           disabled={loading}
           onClick={handleSubmit}
-          className="w-full bg-black text-white py-3 rounded-lg"
+          className="w-full bg-black text-white py-2.5 sm:py-3 text-sm rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
         >
           {loading
             ? "Creating..."
             : "Create Account"}
         </button>
 
-        <p className="text-center mt-4 text-sm">
+        <p className="text-center mt-4 text-xs sm:text-sm text-gray-600">
           Already have an account?{" "}
           <span
             onClick={() =>
               router.push("/login")
             }
-            className="cursor-pointer font-medium"
+            className="cursor-pointer font-medium text-blue-600 hover:text-blue-700"
           >
             Login
           </span>

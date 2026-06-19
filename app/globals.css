@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Base responsive styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+}
+
 /* Hide scrollbars only for the workflow execution modal, without affecting parent page scrollbars */
 
 div[class*="fixed"][class*="inset-0"][class*="z-50"][class*="backdrop-blur-sm"] .overflow-y-auto {
@@ -11,4 +24,23 @@ div[class*="fixed"][class*="inset-0"][class*="z-50"][class*="backdrop-blur-sm"] 
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Mobile sidebar overlay */
+@media (max-width: 768px) {
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 30;
+  }
+}
+
+/* Ensure pages fill available space without extra height */
+.page-container {
+  min-height: 0;
+  height: fit-content;
 }

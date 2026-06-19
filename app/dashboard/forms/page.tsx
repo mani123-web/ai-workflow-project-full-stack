@@ -20,7 +20,7 @@ export default async function FormsPage() {
   const forms = JSON.parse(JSON.stringify(rawForms));
 
   return (
-    <div className="p-6 min-h-screen">
+    <div className="w-full">
       <FormsDataTable forms={forms} isAdmin={isAdmin} />
     </div>
   );

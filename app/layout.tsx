@@ -28,9 +28,14 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="h-full"> <AuthSessionProvider>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body className="h-full overflow-x-hidden"> 
+        <AuthSessionProvider>
           {children}
-        </AuthSessionProvider></body>
+        </AuthSessionProvider>
+      </body>
     </html>
   );
 }

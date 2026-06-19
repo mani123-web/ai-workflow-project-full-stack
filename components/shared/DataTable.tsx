@@ -85,27 +85,29 @@ export default function DataTable({
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white p-4 sm:p-6">
       {/* Header */}
       {(title || createButton) && (
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
           {title && (
-            <div>
-              <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-              <p className="text-sm text-gray-600 mt-1">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">{title}</h2>
+              <p className="text-xs sm:text-sm text-gray-600 mt-1">
                 Design and organize standard and custom form templates to streamline the creation and of Proposals and Policies.
               </p>
             </div>
           )}
-          {createButton}
+          <div className="shrink-0">
+            {createButton}
+          </div>
         </div>
       )}
 
       {/* Search Bar */}
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
         <div className="relative flex-1 max-w-md">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
+            <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
           </div>
           <input
             type="text"
@@ -115,116 +117,133 @@ export default function DataTable({
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-green-500 focus:border-green-500"
+            className="block w-full pl-9 sm:pl-10 pr-3 py-2 text-sm border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-green-500 focus:border-green-500"
           />
         </div>
         {selectedItems.length > 0 && (
           <button 
             onClick={handleBulkDelete}
-            className="ml-4 p-2 text-red-500 hover:text-red-700 transition-colors"
+            className="p-2 text-red-500 hover:text-red-700 transition-colors self-start sm:self-center"
             title="Delete selected items"
           >
-            <TrashIcon className="h-5 w-5" />
+            <TrashIcon className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         )}
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden border border-gray-200 rounded-lg">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="w-12 px-6 py-3">
-                {/* Header checkbox removed as requested */}
-              </th>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  {column.label}
+      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+        <div className="max-h-[70vh] overflow-y-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50 sticky top-0">
+              <tr>
+                <th className="w-8 sm:w-12 px-3 sm:px-6 py-3">
+                  {/* Header checkbox removed as requested */}
                 </th>
-              ))}
-              {actions.length > 0 && (
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Action
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {paginatedData.map((item, index) => (
-              <tr key={item._id || item.id || index} className="hover:bg-gray-50">
-                <td className="px-6 py-4">
-                  <input
-                    type="checkbox"
-                    checked={selectedItems.includes(item._id || item.id)}
-                    onChange={(e) => handleItemSelect(item._id || item.id, e.target.checked)}
-                    className="rounded border-gray-300 text-green-600 focus:ring-green-500"
-                  />
-                </td>
                 {columns.map((column) => (
-                  <td key={column.key} className="px-6 py-4 whitespace-nowrap">
-                    {column.render ? (
-                      column.render(item[column.key], item)
-                    ) : (
-                      <span className="text-sm text-gray-900">
-                        {item[column.key] || "-"}
-                      </span>
-                    )}
-                  </td>
+                  <th
+                    key={column.key}
+                    className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                  >
+                    {column.label}
+                  </th>
                 ))}
                 {actions.length > 0 && (
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex space-x-2">
-                      {actions.map((action, actionIndex) => (
-                        <button
-                          key={actionIndex}
-                          onClick={() => action.onClick(item)}
-                          className={`p-2 text-gray-400 hover:text-gray-600 transition-colors ${action.className || ""}`}
-                          title={action.label}
-                        >
-                          {getIcon(action.icon)}
-                        </button>
-                      ))}
-                    </div>
-                  </td>
+                  <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Action
+                  </th>
                 )}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {paginatedData.map((item, index) => (
+                <tr key={item._id || item.id || index} className="hover:bg-gray-50">
+                  <td className="px-3 sm:px-6 py-4">
+                    <input
+                      type="checkbox"
+                      checked={selectedItems.includes(item._id || item.id)}
+                      onChange={(e) => handleItemSelect(item._id || item.id, e.target.checked)}
+                      className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    />
+                  </td>
+                  {columns.map((column) => (
+                    <td key={column.key} className="px-3 sm:px-6 py-4">
+                      <div className="max-w-xs sm:max-w-none">
+                        {column.render ? (
+                          column.render(item[column.key], item)
+                        ) : (
+                          <span className="text-xs sm:text-sm text-gray-900 break-words">
+                            {item[column.key] || "-"}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                  {actions.length > 0 && (
+                    <td className="px-3 sm:px-6 py-4">
+                      <div className="flex flex-wrap gap-1 sm:space-x-2 sm:gap-0">
+                        {actions.map((action, actionIndex) => (
+                          <button
+                            key={actionIndex}
+                            onClick={() => action.onClick(item)}
+                            className={`p-1.5 sm:p-2 text-gray-400 hover:text-gray-600 transition-colors ${action.className || ""}`}
+                            title={action.label}
+                          >
+                            {getIcon(action.icon)}
+                          </button>
+                        ))}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center space-x-2 mt-4">
+        <div className="flex items-center justify-center space-x-1 sm:space-x-2 mt-4 px-2">
           <button
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
-            className="p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50"
+            className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50 text-sm"
           >
             ←
           </button>
           
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-            <button
-              key={page}
-              onClick={() => setCurrentPage(page)}
-              className={`px-3 py-1 text-sm rounded ${
-                currentPage === page
-                  ? "bg-green-500 text-white"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              {page}
-            </button>
-          ))}
+          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+            let page;
+            if (totalPages <= 5) {
+              page = i + 1;
+            } else if (currentPage <= 3) {
+              page = i + 1;
+            } else if (currentPage >= totalPages - 2) {
+              page = totalPages - 4 + i;
+            } else {
+              page = currentPage - 2 + i;
+            }
+            
+            return (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`px-2 sm:px-3 py-1 text-xs sm:text-sm rounded ${
+                  currentPage === page
+                    ? "bg-green-500 text-white"
+                    : "text-gray-600 hover:bg-gray-100"
+                }`}
+              >
+                {page}
+              </button>
+            );
+          })}
           
           <button
             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
-            className="p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50"
+            className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50 text-sm"
           >
             →
           </button>

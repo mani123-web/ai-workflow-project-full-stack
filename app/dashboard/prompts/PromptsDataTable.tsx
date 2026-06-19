@@ -7,13 +7,24 @@ import CreatePromptButton from "@/components/prompts/CreatePromptButton";
 
 export default function PromptsDataTable() {
   const [prompts, setPrompts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   const loadPrompts = async () => {
-    const res = await fetch("/api/prompts");
-    const result = await res.json();
-    if (result.success) {
-      setPrompts(result.data);
+    try {
+      setLoading(true);
+      const res = await fetch("/api/prompts");
+      const result = await res.json();
+      if (result.success) {
+        setPrompts(result.data || []);
+      } else {
+        setPrompts([]);
+      }
+    } catch (error) {
+      console.error('Error loading prompts:', error);
+      setPrompts([]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -26,7 +37,7 @@ export default function PromptsDataTable() {
       key: "name",
       label: "Template Name",
       render: (value) => (
-        <div className="text-sm font-medium text-gray-900">{value}</div>
+        <div className="text-sm font-medium text-gray-900">{value || 'Untitled'}</div>
       )
     },
     {
@@ -122,6 +133,25 @@ export default function PromptsDataTable() {
       onClick: handleExecute,
     }
   ];
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">Saved Prompts</h2>
+            <p className="text-sm text-gray-600 mt-1">
+              Design and organize standard and custom form templates to streamline the creation and of Proposals and Policies.
+            </p>
+          </div>
+          <CreatePromptButton />
+        </div>
+        <div className="text-center py-8">
+          <div className="text-gray-500">Loading prompts...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <DataTable

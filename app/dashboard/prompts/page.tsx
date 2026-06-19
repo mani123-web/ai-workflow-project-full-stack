@@ -6,7 +6,7 @@ import CreatePromptButton from "@/components/prompts/CreatePromptButton";
 
 export default function PromptsPage() {
   return (
-    <div className="min-h-screen p-6">
+    <div className="w-full">
       <PromptsDataTable />
     </div>
   );

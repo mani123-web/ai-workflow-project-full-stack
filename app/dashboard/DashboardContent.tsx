@@ -3,14 +3,57 @@
 import { ReactNode } from "react";
 import Header from "@/components/layout/Header";
 import { useSidebar } from "@/context/SidebarContext";
+import { usePathname } from "next/navigation";
 
 export default function DashboardContent({ children }: { children: ReactNode }) {
   const { collapsed } = useSidebar();
+  const pathname = usePathname();
+  
+  // Pages that need full width (no container constraints)
+  const fullWidthPages = [
+    '/dashboard/workflows/builder',
+    '/dashboard/forms/builder',
+    '/dashboard/prompts/builder',
+  ];
+  
+  const isFullWidthPage = 
+    pathname.includes('/workflows/builder') || 
+    (pathname.includes('/dashboard/workflows/') && !pathname.endsWith('/workflows')) ||
+    pathname.includes('/forms/builder') ||
+    (pathname.includes('/dashboard/forms/') && !pathname.endsWith('/forms')) ||
+    pathname.includes('/prompts/builder') ||
+    (pathname.includes('/dashboard/prompts/') && !pathname.endsWith('/prompts'));
 
   return (
-    <div className={`flex-1 flex flex-col h-screen transition-all duration-300 ${collapsed ? "ml-16 md:ml-20" : "ml-56 md:ml-64"}`}>
+    <div className={`
+      flex-1 
+      flex 
+      flex-col 
+      min-h-screen 
+      transition-all 
+      duration-300
+      md:ml-16
+      lg:ml-20
+      ${
+        collapsed 
+          ? "md:ml-16 lg:ml-20" 
+          : "md:ml-56 lg:ml-64"
+      }
+    `}>
       <Header />
-      <main className="flex-1 overflow-auto bg-gray-50">{children}</main>
+      <main className={`flex-1 ${
+        isFullWidthPage 
+          ? "bg-gray-50" 
+          : "bg-gray-50 p-4 md:p-6"
+      }`}>
+        {isFullWidthPage ? (
+          children
+        ) : (
+          <div className="max-w-7xl mx-auto w-full">
+            {children}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

@@ -16,7 +16,7 @@ export default async function WorkflowsPage() {
     .lean();
 
   return (
-    <div className="min-h-screen p-6">
+    <div className="w-full">
       <WorkflowsDataTable workflows={JSON.parse(JSON.stringify(workflows))} />
     </div>
   );

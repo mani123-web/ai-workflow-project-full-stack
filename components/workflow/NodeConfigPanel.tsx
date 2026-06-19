@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Node } from "reactflow";
+import CustomDropdown from "../shared/CustomDropdown";
 
 interface Props {
   selectedNode: Node | null;
@@ -83,24 +84,21 @@ export default function NodeConfigPanel({
             {type === "prompt" && (
               <div>
                 <label className={labelClass}>Select Prompt</label>
-
-                <select
+                <CustomDropdown
+                  options={[
+                    { value: "", label: "Select Prompt" },
+                    ...prompts.map((prompt: any) => ({
+                      value: prompt._id,
+                      label: prompt.name
+                    }))
+                  ]}
                   value={selectedNode.data?.promptId || ""}
-                  onChange={(e) => {
-                    console.log("Selected Prompt:", e.target.value);
-
-                    updateNodeData(selectedNode.id, "promptId", e.target.value);
+                  onChange={(value) => {
+                    console.log("Selected Prompt:", value);
+                    updateNodeData(selectedNode.id, "promptId", value);
                   }}
-                  className={inputClass}
-                >
-                  <option value="">Select Prompt</option>
-
-                  {prompts.map((prompt: any) => (
-                    <option key={prompt._id} value={prompt._id}>
-                      {prompt.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Select Prompt"
+                />
               </div>
             )}
 
@@ -513,22 +511,20 @@ export default function NodeConfigPanel({
             {type === "formInput" && (
               <div>
                 <label className={labelClass}>Select Form</label>
-
-                <select
+                <CustomDropdown
+                  options={[
+                    { value: "", label: "Select Form" },
+                    ...forms.map((form: any) => ({
+                      value: form._id,
+                      label: form.name
+                    }))
+                  ]}
                   value={selectedNode.data?.formId || ""}
-                  onChange={(e) =>
-                    updateNodeData(selectedNode.id, "formId", e.target.value)
+                  onChange={(value) =>
+                    updateNodeData(selectedNode.id, "formId", value)
                   }
-                  className={inputClass}
-                >
-                  <option value="">Select Form</option>
-
-                  {forms.map((form: any) => (
-                    <option key={form._id} value={form._id}>
-                      {form.name}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Select Form"
+                />
               </div>
             )}
           </div>

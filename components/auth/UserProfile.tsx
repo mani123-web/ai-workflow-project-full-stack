@@ -53,7 +53,7 @@ export default function UserProfile() {
                   callbackUrl: "/login",
                 })
               }
-              className="w-full text-left px-4 py-3 text-red-500 hover:bg-gray-100"
+              className="w-full text-left px-4 py-3 text-red-500 hover:bg-gray-100 rounded-xl"
             >
               Logout
             </button>

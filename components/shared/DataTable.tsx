@@ -93,7 +93,7 @@ export default function DataTable({
             <div className="min-w-0 flex-1">
               <h2 className="text-lg sm:text-xl font-semibold text-gray-900">{title}</h2>
               <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Design and organize standard and custom form templates to streamline the creation and of Proposals and Policies.
+               
               </p>
             </div>
           )}

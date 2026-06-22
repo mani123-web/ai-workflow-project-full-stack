@@ -18,11 +18,10 @@ export default function DashboardContent({ children }: { children: ReactNode }) 
   
   const isFullWidthPage = 
     pathname.includes('/workflows/builder') || 
-    (pathname.includes('/dashboard/workflows/') && !pathname.endsWith('/workflows')) ||
+    (pathname.includes('/dashboard/workflows/') && !pathname.endsWith('/workflows') && !pathname.includes('/execute')) ||
     pathname.includes('/forms/builder') ||
     (pathname.includes('/dashboard/forms/') && !pathname.endsWith('/forms')) ||
-    pathname.includes('/prompts/builder') ||
-    (pathname.includes('/dashboard/prompts/') && !pathname.endsWith('/prompts'));
+    pathname.includes('/prompts/builder');
 
   return (
     <div className={`

@@ -1,13 +1,10 @@
 import Groq from "groq-sdk";
-
 export class GroqService {
   private groq: Groq;
 
   constructor() {
     this.groq = new Groq({
-      apiKey:
-        process.env
-          .GROQ_API_KEY,
+      apiKey: process.env.GROQ_API_KEY,
     });
   }
 

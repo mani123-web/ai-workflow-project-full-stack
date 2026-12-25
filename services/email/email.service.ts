@@ -1,4 +1,4 @@
-```typescript
+
 import nodemailer from "nodemailer";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 
@@ -37,4 +37,3 @@ export class EmailService {
     return info;
   }
 }
-```

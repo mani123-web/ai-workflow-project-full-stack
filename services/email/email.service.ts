@@ -1,4 +1,6 @@
+```typescript
 import nodemailer from "nodemailer";
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
 
 export class EmailService {
   private getTransporter() {
@@ -9,13 +11,17 @@ export class EmailService {
       throw new Error("EMAIL_USER or EMAIL_PASS env variable is missing");
     }
 
-    return nodemailer.createTransport({
+    const smtpOptions: SMTPTransport.Options = {
       host: "smtp.gmail.com",
       port: 465,
       secure: true,
-      auth: { user, pass },
-      family: 4,
-    });
+      auth: {
+        user,
+        pass,
+      },
+    };
+
+    return nodemailer.createTransport(smtpOptions);
   }
 
   async sendEmail(to: string, subject: string, html: string) {
@@ -31,3 +37,4 @@ export class EmailService {
     return info;
   }
 }
+```
